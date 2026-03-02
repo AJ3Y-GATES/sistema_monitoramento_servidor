@@ -1,0 +1,23 @@
+# Framework principal
+Flask
+Flask-SQLAlchemy
+
+# Coleta de métricas
+psutil
+wmi              # Windows AD/DHCP/Hyper-V
+
+# Dashboard / Frontend
+Flask-SocketIO     # Opcional
+eventlet       # Requerido para SocketIO
+
+# Manipulação de dados e previsão simples
+numpy
+pandas
+
+# Relatórios PDF
+reportlab
+fpdf
+
+# Utilitários
+python-dotenv
+python-dateutil
