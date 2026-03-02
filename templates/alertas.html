@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>IPPLS Server - Alertas</title>
+    <link rel="stylesheet" href="alertas.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="ph-fill ph-hard-drives glow-cyan"></i>
+            <h2>IPPLS <span class="text-cyan">Server</span></h2>
+        </div>
+        <nav>
+            <a href="dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="alertas.html" class="active"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse">1</span></a>
+            <a href="historico.html"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="gestao.html"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="configuracoes.html"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+        </nav>
+    </aside>
+    
+    <main class="content">
+        <header>
+            <h1>Central de Alertas</h1>
+            <p class="subtitle">Log de eventos anómalos, degradação sutil e falhas críticas</p>
+        </header>
+        
+        <div class="alert-list">
+            <div class="alert-item glass alert-critical">
+                <div class="alert-icon bg-danger-glow"><i class="ph ph-warning-octagon"></i></div>
+                <div class="alert-body">
+                    <h3>Serviço DHCP Indisponível</h3>
+                    <p>O escopo principal DHCP esgotou e o serviço parou de responder. Ação imediata necessária pela equipa de redes.</p>
+                </div>
+                <div class="alert-meta">
+                    <span class="time">Há 10 min</span>
+                    <button class="btn-action">Resolver</button>
+                </div>
+            </div>
+
+            <div class="alert-item glass alert-warning">
+                <div class="alert-icon bg-warning-glow"><i class="ph ph-warning-circle"></i></div>
+                <div class="alert-body">
+                    <h3>Degradação: Portal Administrativo</h3>
+                    <p>O tempo de resposta do banco de dados aumentou em 40% (Latência atual: 450ms). Possível bloqueio de tabelas.</p>
+                </div>
+                <div class="alert-meta"><span class="time">Há 45 min</span></div>
+            </div>
+
+            <div class="alert-item glass alert-warning">
+                <div class="alert-icon bg-warning-glow"><i class="ph ph-thermometer-hot"></i></div>
+                <div class="alert-body">
+                    <h3>Aumento Térmico Anormal</h3>
+                    <p>A temperatura subiu 5°C na última hora. O ar condicionado do Rack 2 (Zona A) reporta ineficiência.</p>
+                </div>
+                <div class="alert-meta"><span class="time">Há 2 horas</span></div>
+            </div>
+
+            <div class="alert-item glass alert-info">
+                <div class="alert-icon bg-cyan-glow"><i class="ph ph-info"></i></div>
+                <div class="alert-body">
+                    <h3>Backup Local Concluído</h3>
+                    <p>Os backups rotineiros das 02:00 AM foram concluídos e verificados com sucesso (150GB gravados em NAS).</p>
+                </div>
+                <div class="alert-meta"><span class="time">Hoje, 02:45 AM</span></div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

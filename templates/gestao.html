@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>IPPLS Server - Gestão</title>
+    <link rel="stylesheet" href="gestao.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <!-- Sidebar Padrão -->
+        <div class="brand"><i class="ph-fill ph-hard-drives glow-cyan"></i><h2>IPPLS <span class="text-cyan">Server</span></h2></div>
+        <nav>
+            <a href="dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="alertas.html"><i class="ph ph-bell-ringing"></i> Alertas</a>
+            <a href="historico.html"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="gestao.html" class="active"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="configuracoes.html"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+        </nav>
+    </aside>
+    
+    <main class="content">
+        <header>
+            <h1>Centro de Comando Operacional</h1>
+            <p class="subtitle">Gestão de acessos da equipa de infraestrutura e redes</p>
+        </header>
+        
+        <div class="grid-2">
+            <div class="card glass">
+                <h2><i class="ph ph-shield-star"></i> Operadores Ativos</h2>
+                <div class="team-list">
+                    <div class="user-card">
+                        <div class="avatar"><i class="ph-fill ph-user"></i></div>
+                        <div class="user-info">
+                            <strong>Carlos Mendes</strong>
+                            <span>Infraestrutura Core</span>
+                        </div>
+                        <div class="actions">
+                            <button class="icon-btn edit"><i class="ph ph-pencil-simple"></i></button>
+                            <button class="icon-btn del"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="user-card">
+                        <div class="avatar cyan"><i class="ph-fill ph-user-circle"></i></div>
+                        <div class="user-info">
+                            <strong>Ana Costa</strong>
+                            <span>Especialista DHCP/Redes</span>
+                        </div>
+                        <div class="actions">
+                            <button class="icon-btn edit"><i class="ph ph-pencil-simple"></i></button>
+                            <button class="icon-btn del"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                <h2><i class="ph ph-key"></i> Conceder Nova Credencial</h2>
+                <form class="cyber-form">
+                    <div class="input-group">
+                        <label>E-mail Corporativo</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-envelope-simple"></i>
+                            <input type="email" placeholder="tecnico@ippls.edu">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Nível de Clearance (Acesso)</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-fingerprint"></i>
+                            <select>
+                                <option>Admin Nível 3 (Total)</option>
+                                <option>Operador Nível 2 (Serviços)</option>
+                                <option>Auditor Nível 1 (Leitura)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-submit">Provisionar Acesso <i class="ph ph-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

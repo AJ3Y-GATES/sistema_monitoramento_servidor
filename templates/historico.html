@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>IPPLS Server - Histórico</title>
+    <link rel="stylesheet" href="historico.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <!-- Mesmo Sidebar -->
+        <div class="brand"><i class="ph-fill ph-hard-drives glow-cyan"></i><h2>IPPLS <span class="text-cyan">Server</span></h2></div>
+        <nav>
+            <a href="dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="alertas.html"><i class="ph ph-bell-ringing"></i> Alertas</a>
+            <a href="historico.html" class="active"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="gestao.html"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="configuracoes.html"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+        </nav>
+    </aside>
+    
+    <main class="content">
+        <header class="header-flex">
+            <div>
+                <h1>Inteligência e Histórico</h1>
+                <p class="subtitle">Análise de tempo de inatividade (Downtime) e logs brutos</p>
+            </div>
+            <button class="btn-glow"><i class="ph ph-file-pdf"></i> Gerar Relatório de Disponibilidade</button>
+        </header>
+        
+        <div class="metrics-grid">
+            <div class="card glass">
+                <div class="icon-wrap cyan"><i class="ph ph-chart-line-up"></i></div>
+                <h3>Uptime Anual</h3>
+                <p class="val text-cyan">99.98<span>%</span></p>
+            </div>
+            <div class="card glass">
+                <div class="icon-wrap indigo"><i class="ph ph-wrench"></i></div>
+                <h3>MTTR Global</h3>
+                <p class="val text-main">1h 24m</p>
+            </div>
+            <div class="card glass border-danger">
+                <div class="icon-wrap danger"><i class="ph ph-target"></i></div>
+                <h3>Incidentes Previstos (Mês)</h3>
+                <p class="val text-danger">3</p>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card glass">
+                <h2><i class="ph ph-calendar-blank"></i> Últimos Eventos de Foco</h2>
+                <table class="tabela-cyber">
+                    <thead><tr><th>Data</th><th>Evento</th><th>Downtime</th><th>Resolução</th></tr></thead>
+                    <tbody>
+                        <tr><td>19/02/2026</td><td>Queda Portal Acad.</td><td>22 min</td><td><span class="tag tag-manual">Manual</span></td></tr>
+                        <tr><td>15/02/2026</td><td>Spike CPU >99%</td><td>5 min</td><td><span class="tag tag-auto">Auto-Scale</span></td></tr>
+                        <tr><td>02/02/2026</td><td>Alerta Térmico</td><td>1h 10m</td><td><span class="tag tag-manual">HVAC Ajustado</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card glass terminal">
+                <div class="terminal-header">
+                    <span>root@ippls-server:~# tail -f /var/log/syslog</span>
+                    <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                </div>
+                <div class="log-viewer">
+                    <span class="t-time"></span> <span class="t-info">INFO:</span> Cron daemon started backup protocol.<br>
+                    <span class="t-time"></span> <span class="t-warn">WARN:</span> /dev/sda1 I/O wait spike. Utilization at 95%.<br>
+                    <span class="t-time"></span> <span class="t-err">FATAL:</span> DHCP Service bind timeout on interface eth0.<br>
+                    <span class="t-time"></span> <span class="t-info">INFO:</span> Fallback IP pool engaged. <br>
+                    <span class="t-time"></span> <span class="t-info">INFO:</span> Dispatched Webhook alerts to Tech Team. <span class="cursor">_</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

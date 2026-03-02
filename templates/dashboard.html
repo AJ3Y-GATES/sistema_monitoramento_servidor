@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>IPPLS Server - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="ph-fill ph-hard-drives glow-cyan"></i>
+            <h2>IPPLS <span class="text-cyan">Server</span></h2>
+        </div>
+        <nav>
+            <a href="dashboard.html" class="active"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="alertas.html"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse">1</span></a>
+            <a href="historico.html"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="gestao.html"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="configuracoes.html"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p><i class="ph ph-map-pin"></i> Datacenter AO • 2026</p>
+        </div>
+    </aside>
+    
+    <main class="content">
+        <header>
+            <div>
+                <h1>Visão Global do Servidor</h1>
+                <p class="subtitle">Monitoramento em tempo real da infraestrutura IPPLS</p>
+            </div>
+            <div class="system-status ok"><i class="ph-fill ph-check-circle"></i> Sistema Online</div>
+        </header>
+        
+        <div class="grid-saude">
+            <div class="card glass">
+                <div class="card-top"><i class="ph ph-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
+                <h3>Processamento (CPU)</h3>
+                <div class="metric-value text-cyan">45<span>%</span></div>
+            </div>
+            <div class="card glass">
+                <div class="card-top"><i class="ph ph-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
+                <h3>Memória (RAM)</h3>
+                <div class="metric-value text-warning">82<span>%</span></div>
+            </div>
+            <div class="card glass glow-danger-box">
+                <div class="card-top"><i class="ph ph-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
+                <h3>Armazenamento</h3>
+                <div class="metric-value text-danger">95<span>%</span></div>
+            </div>
+            <div class="card glass">
+                <div class="card-top"><i class="ph ph-thermometer text-success"></i> <span class="status-text text-success">Estável</span></div>
+                <h3>Temperatura</h3>
+                <div class="metric-value text-success">42<span>°C</span></div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card glass">
+                <h2><i class="ph ph-activity"></i> Serviços Críticos</h2>
+                <ul class="lista-servicos">
+                    <li><i class="ph-fill ph-shield-check text-success"></i> <div><strong>Backups Locais</strong><span>Sincronizado e Operacional</span></div></li>
+                    <li><i class="ph-fill ph-student text-success"></i> <div><strong>Portal Acadêmico</strong><span>Operacional (Latência: 12ms)</span></div></li>
+                    <li><i class="ph-fill ph-briefcase text-warning"></i> <div><strong>Portal Administrativo</strong><span>Lentidão detectada no Banco de Dados</span></div></li>
+                    <li><i class="ph-fill ph-router text-danger pulse"></i> <div><strong>Serviço DHCP</strong><span>Falha iminente. Esgotamento de escopo.</span></div></li>
+                </ul>
+            </div>
+
+            <div class="card glass">
+                <h2><i class="ph ph-trend-up"></i> Forecasting (Predição via IA)</h2>
+                <div class="tendencia">
+                    <div class="tendencia-header">
+                        <strong><i class="ph ph-hard-drive"></i> Saturação de Discos (/dev/sda1)</strong>
+                        <span class="text-danger">Previsão: 100% em 12 dias</span>
+                    </div>
+                    <div class="barra-fundo"><div class="barra-progresso bg-danger glow-danger-bar" style="width: 95%;"></div></div>
+                </div>
+                <div class="tendencia">
+                    <div class="tendencia-header">
+                        <strong><i class="ph ph-plugs"></i> Esgotamento de IPs DHCP</strong>
+                        <span class="text-warning">Previsão: Saturação total em 48 horas</span>
+                    </div>
+                    <div class="barra-fundo"><div class="barra-progresso bg-warning" style="width: 85%;"></div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

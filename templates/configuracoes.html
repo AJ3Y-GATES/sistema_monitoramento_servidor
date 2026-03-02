@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>IPPLS Server - Setup</title>
+    <link rel="stylesheet" href="configuracoes.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <!-- Sidebar Padrão -->
+        <div class="brand"><i class="ph-fill ph-hard-drives glow-cyan"></i><h2>IPPLS <span class="text-cyan">Server</span></h2></div>
+        <nav>
+            <a href="dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="alertas.html"><i class="ph ph-bell-ringing"></i> Alertas</a>
+            <a href="historico.html"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="gestao.html"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="configuracoes.html" class="active"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+        </nav>
+    </aside>
+    
+    <main class="content">
+        <header>
+            <h1>Parâmetros de Inteligência</h1>
+            <p class="subtitle">Ajuste dos motores preditivos e limiares de alerta (Thresholds)</p>
+        </header>
+        
+        <div class="settings-grid">
+            <div class="card glass border-glow">
+                <h2><i class="ph ph-faders"></i> Políticas de Alerta de Hardware</h2>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <strong>Overload de CPU (%)</strong>
+                        <span>Aciona interrupção a partir deste valor</span>
+                    </div>
+                    <div class="number-input">
+                        <input type="number" value="90">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <strong>Saturação de RAM (%)</strong>
+                        <span>Alerta de swap ou esgotamento físico</span>
+                    </div>
+                    <div class="number-input">
+                        <input type="number" value="85">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <strong>Max Thermal (°C)</strong>
+                        <span>Limite físico antes do desligamento</span>
+                    </div>
+                    <div class="number-input">
+                        <input type="number" value="75">
+                    </div>
+                </div>
+                <button class="btn-action full"><i class="ph ph-floppy-disk"></i> Gravar Thresholds</button>
+            </div>
+
+            <div class="card glass border-cyan">
+                <h2><i class="ph ph-brain"></i> Motor de Predição (Machine Learning)</h2>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <strong>Janela de Discos (Dias)</strong>
+                        <span>Dias de aviso prévio antes de 100%</span>
+                    </div>
+                    <div class="number-input cyan-input">
+                        <input type="number" value="15">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <strong>Janela DHCP (Horas)</strong>
+                        <span>Predição de esgotamento de pool IP</span>
+                    </div>
+                    <div class="number-input cyan-input">
+                        <input type="number" value="48">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <strong>Algoritmo Principal</strong>
+                        <span>Motor de IA para análise de logs</span>
+                    </div>
+                    <select class="cyber-select">
+                        <option>Isolation Forest (Anomalias)</option>
+                        <option>Regressão Linear</option>
+                        <option>Média Móvel Exponencial</option>
+                    </select>
+                </div>
+                <button class="btn-action full cyber-btn"><i class="ph ph-arrows-clockwise"></i> Recalibrar IA</button>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
