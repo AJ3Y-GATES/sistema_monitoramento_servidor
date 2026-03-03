@@ -2,13 +2,41 @@ import psutil
 import os
 from datetime import datetime
 from models.models import db, Metrica, Servidor
+from models.models import Alerta
+
+
+def verificar_alerta(servidor_id, tipo, valor, limite):
+    alerta_ativo = Alerta.query.filter_by(
+        servidor_id=servidor_id,
+        tipo=tipo,
+        status="ativo"
+    ).first()
+
+    if valor > limite:
+        if not alerta_ativo:
+            novo_alerta = Alerta(
+                servidor_id=servidor_id,
+                tipo=tipo,
+                valor=valor,
+                limite=limite,
+                status="ativo"
+            )
+            db.session.add(novo_alerta)
+            print(f"🚨 Novo alerta criado: {tipo}")
+    else:
+        if alerta_ativo:
+            alerta_ativo.status = "resolvido"
+            print(f"✅ Alerta resolvido: {tipo}")
+
+
+LIMITES = {
+    "cpu": 80.0,
+    "ram": 80.0,
+    "disco": 90.0
+}
 
 def collect_metrics():
     servidores = Servidor.query.all()
-
-    if not servidores:
-        print("Nenhum servidor cadastrado.")
-        return
 
     for servidor in servidores:
         cpu = psutil.cpu_percent(interval=1)
@@ -29,5 +57,9 @@ def collect_metrics():
 
         db.session.add(m)
 
+        # Verificação inteligente
+        verificar_alerta(servidor.id, "cpu", cpu, LIMITES["cpu"])
+        verificar_alerta(servidor.id, "ram", ram, LIMITES["ram"])
+        verificar_alerta(servidor.id, "disco", disco, LIMITES["disco"])
+
     db.session.commit()
-    print(f"[{datetime.now()}] Métricas coletadas com sucesso")

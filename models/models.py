@@ -4,7 +4,7 @@ from datetime import datetime
 db = SQLAlchemy()
 
 class Servidor(db.Model):
-    __tablename__ = "servidores"
+    __tablename__ = "servidor"
 
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(100), nullable=False)
@@ -16,30 +16,14 @@ class Servidor(db.Model):
 
     servicos = db.relationship("Servico", backref="servidor", lazy=True)
     metricas = db.relationship("Metrica", backref="servidor", lazy=True)
+    alertas = db.relationship("Alerta", backref="servidor")
 
-class Servico(db.Model):
-    __tablename__ = "servicos"
-
-    id = db.Column(db.Integer, primary_key=True)
-    servidor_id = db.Column(db.Integer, db.ForeignKey("servidores.id"), nullable=False)
-
-    nome_servico = db.Column(db.String(100), nullable=False)
-    sigla = db.Column(db.String(50))
-    tipo = db.Column(db.String(50))
-    porta = db.Column(db.Integer)
-    protocolo = db.Column(db.String(50))
-    nivel_critico = db.Column(db.String(10))  # alto, medio, baixo
-    dependencia = db.Column(db.String(50))
-    estado = db.Column(db.String(20), default="ativo")
-    descricao = db.Column(db.String(255))
-
-    alertas = db.relationship("Alerta", backref="servico", lazy=True)
 
 class Metrica(db.Model):
-    __tablename__ = "metricas"
+    __tablename__ = "metrica"
 
     id = db.Column(db.Integer, primary_key=True)
-    servidor_id = db.Column(db.Integer, db.ForeignKey("servidores.id"), nullable=False)
+    servidor_id = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
 
     data_hora = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -58,37 +42,42 @@ class Metrica(db.Model):
 
     data_coleta = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-class Alerta(db.Model):
-    __tablename__ = "alertas"
+
+class Servico(db.Model):
+    __tablename__ = "servico"
 
     id = db.Column(db.Integer, primary_key=True)
+    servidor_id = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
 
-    servidor_id = db.Column(db.Integer, db.ForeignKey("servidores.id"))
-    servico_id = db.Column(db.Integer, db.ForeignKey("servicos.id"))
-
-    data_hora = db.Column(db.DateTime, default=datetime.utcnow)
-
-    tipo_alerta = db.Column(db.String(20))  # threshold / preditivo
-    componente = db.Column(db.String(50))
-    metrica = db.Column(db.String(50))
-
-    valor_detectado = db.Column(db.Float)
-    limiar_configurado = db.Column(db.Float)
-
-    risco = db.Column(db.String(20))
+    nome_servico = db.Column(db.String(100), nullable=False)
+    sigla = db.Column(db.String(50))
+    tipo = db.Column(db.String(50))
+    porta = db.Column(db.Integer)
+    protocolo = db.Column(db.String(50))
+    nivel_critico = db.Column(db.String(10))  # alto, medio, baixo
+    dependencia = db.Column(db.String(50))
     estado = db.Column(db.String(20), default="ativo")
-
-    data_reconhecimento = db.Column(db.DateTime)
-
     descricao = db.Column(db.String(255))
-    acao_tomada = db.Column(db.String(255))
+
+
+
+
+class Alerta(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    servidor_id = db.Column(db.Integer, db.ForeignKey('servidor.id'), nullable=False)
+    tipo = db.Column(db.String(20), nullable=False)  # cpu, ram, disco
+    valor = db.Column(db.Float, nullable=False)
+    limite = db.Column(db.Float, nullable=False)
+    data_alerta = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    status = db.Column(db.String(20), default="ativo")  # ativo ou resolvido
+
 
 class Incidente(db.Model):
-    __tablename__ = "incidentes"
+    __tablename__ = "incidente"
 
     id = db.Column(db.Integer, primary_key=True)
 
-    servidor_id = db.Column(db.Integer, db.ForeignKey("servidores.id"))
+    servidor_id = db.Column(db.Integer, db.ForeignKey("servidor.id"))
 
     servicos_afetados = db.Column(db.String(255))
 
@@ -114,7 +103,7 @@ class Incidente(db.Model):
     observacao = db.Column(db.String(255))
 
 class Tecnico(db.Model):
-    __tablename__ = "tecnicos"
+    __tablename__ = "tecnico"
 
     id = db.Column(db.Integer, primary_key=True)
 
@@ -127,14 +116,14 @@ class Tecnico(db.Model):
     ultima_atividade = db.Column(db.DateTime)
 
 class Relatorio(db.Model):
-    __tablename__ = "relatorios"
+    __tablename__ = "relatorio"
 
     id = db.Column(db.Integer, primary_key=True)
 
     periodo = db.Column(db.Date)
     data_geracao = db.Column(db.DateTime, default=datetime.utcnow)
 
-    servico_id = db.Column(db.Integer, db.ForeignKey("servicos.id"))
+    servico_id = db.Column(db.Integer, db.ForeignKey("servico.id"))
 
     uptime = db.Column(db.Float)
     down_time = db.Column(db.Float)
@@ -150,7 +139,7 @@ class Relatorio(db.Model):
 
 
 class SystemLog(db.Model):
-    __tablename__ = "system_logs"
+    __tablename__ = "system_log"
 
     id = db.Column(db.Integer, primary_key=True)
     data_hora = db.Column(db.DateTime, default=datetime.utcnow)
