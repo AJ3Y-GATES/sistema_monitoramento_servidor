@@ -56,6 +56,8 @@ class Metrica(db.Model):
     temperatura = db.Column(db.Float)
     processos_ativos = db.Column(db.Integer)
 
+    data_coleta = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
 class Alerta(db.Model):
     __tablename__ = "alertas"
 

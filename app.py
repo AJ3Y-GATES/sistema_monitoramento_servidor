@@ -4,6 +4,7 @@ import time, psutil
 from flask import Flask, jsonify, render_template
 from models.models import db, Metrica, Servidor
 from services.collector import collect_metrics
+from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
@@ -73,12 +74,36 @@ def metrics_latest():
     }])
 
 
-@app.route("/reset-database")
-def reset_database():
-    with app.app_context():
-        db.drop_all()
-        db.create_all()
-    return {"status": "Banco resetado com sucesso"}
+@app.route("/metrics/history", defaults={"minutos": 60})
+@app.route("/metrics/history/<int:minutos>")
+def metrics_history(minutos):
+    """
+    Retorna histórico das métricas.
+    - minutos: quantidade de minutos no passado para filtrar (padrão 60)
+    """
+    # Limite de tempo em UTC
+    limite = datetime.utcnow() - timedelta(minutes=minutos)
+
+    # Consulta filtrando pelo intervalo de tempo
+    metricas = (
+        Metrica.query
+        .filter(Metrica.data_coleta >= limite)
+        .order_by(Metrica.data_coleta.asc())
+        .all()
+    )
+
+    # Estrutura de saída
+    dados = [
+        {
+            "cpu": m.cpu_uso,
+            "ram": m.ram_uso,
+            "disco": m.disco_uso,
+            "timestamp": m.data_coleta.isoformat()
+        }
+        for m in metricas
+    ]
+
+    return jsonify(dados)
 
 # ----------------------------
 # Thread de coleta automática
