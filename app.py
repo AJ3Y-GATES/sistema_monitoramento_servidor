@@ -2,9 +2,10 @@ import os
 import threading
 import time, psutil
 from flask import Flask, jsonify, render_template
-from models.models import db, Metrica, Servidor
+from models.models import db, Metrica, Servidor, Alerta
 from services.collector import collect_metrics
 from datetime import datetime, timedelta
+
 
 app = Flask(__name__)
 
@@ -104,6 +105,59 @@ def metrics_history(minutos):
     ]
 
     return jsonify(dados)
+
+
+@app.route("/alerts")
+def get_alerts():
+    alertas = Alerta.query.all()
+
+    resultado = []
+    for a in alertas:
+        resultado.append({
+            "id": a.id,
+            "servidor_id": a.servidor_id,
+            "tipo": a.tipo,
+            "valor": a.valor,
+            "limite": a.limite,
+            "status": a.status
+        })
+
+    return jsonify(resultado)
+
+
+@app.route("/alerts/active")
+def get_alerts_active():
+    alertas = Alerta.query.filter_by(status="ativo").all()
+
+    resultado = []
+    for a in alertas:
+        resultado.append({
+            "id": a.id,
+            "servidor_id": a.servidor_id,
+            "tipo": a.tipo,
+            "valor": a.valor,
+            "limite": a.limite,
+            "status": a.status
+        })
+
+    return jsonify(resultado)
+
+
+@app.route("/alerts/server/<int:servidor_id>")  
+def get_alerts_by_server(servidor_id):
+    alertas = Alerta.query.filter_by(servidor_id=servidor_id).all()
+
+    resultado = []
+    for a in alertas:
+        resultado.append({
+            "id": a.id,
+            "tipo": a.tipo,
+            "valor": a.valor,
+            "limite": a.limite,
+            "status": a.status
+        })
+
+    return jsonify(resultado)
 
 # ----------------------------
 # Thread de coleta automática
