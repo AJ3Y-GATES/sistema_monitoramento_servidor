@@ -1,7 +1,7 @@
 import psutil
 import os
-from models.models import db, Metrica, Servidor
 from datetime import datetime
+from models.models import db, Metrica, Servidor
 
 def collect_metrics():
     servidores = Servidor.query.all()

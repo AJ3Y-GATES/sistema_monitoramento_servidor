@@ -38,17 +38,17 @@
             <div class="card glass">
                 <div class="card-top"><i class="ph ph-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
                 <h3>Processamento (CPU)</h3>
-                <div class="metric-value text-cyan">45<span>%</span></div>
+                <div class="metric-value text-cyan" id="cpu-value">-<span>%</span></div>
             </div>
             <div class="card glass">
                 <div class="card-top"><i class="ph ph-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
                 <h3>Memória (RAM)</h3>
-                <div class="metric-value text-warning">82<span>%</span></div>
+                <div class="metric-value text-warning" id="ram-value">-<span>%</span></div>
             </div>
             <div class="card glass glow-danger-box">
                 <div class="card-top"><i class="ph ph-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
                 <h3>Armazenamento</h3>
-                <div class="metric-value text-danger">95<span>%</span></div>
+                <div class="metric-value text-danger" id="disco-value">-<span>%</span></div>
             </div>
             <div class="card glass">
                 <div class="card-top"><i class="ph ph-thermometer text-success"></i> <span class="status-text text-success">Estável</span></div>
@@ -87,5 +87,8 @@
             </div>
         </div>
     </main>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
 </body>
 </html>

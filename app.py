@@ -1,65 +1,110 @@
-from flask import Flask, render_template, jsonify
+import os
+import threading
+import time, psutil
+from flask import Flask, jsonify, render_template
 from models.models import db, Metrica, Servidor
 from services.collector import collect_metrics
-from datetime import datetime
-from models.models import Servidor
 
 app = Flask(__name__)
+
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///monitoramento.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 
 # ----------------------------
-# Rotas básicas
+# Criar banco ao iniciar
+# ----------------------------
+with app.app_context():
+    db.create_all()
+
+# ----------------------------
+# Dashboard
 # ----------------------------
 @app.route("/")
-def index():
+def dashboard():
     return render_template("dashboard.html")
 
-
-@app.route("/collect")
-def collect():
-    collect_metrics()
-    return jsonify({"status": "coleta executada com sucesso"})
-
-@app.route("/metrics/latest")
-def metrics_latest():
-    # Pega última métrica de cada servidor
-    metricas = Metrica.query.order_by(Metrica.data_hora.desc()).limit(10).all()
-    data = []
-    for m in metricas:
-        data.append({
-            "servidor": m.servidor_id,
-            "cpu": m.cpu_uso,
-            "ram": m.ram_uso,
-            "disco": m.disco_uso,
-            "dhcp": 50  # placeholder, depois pega do Health Check DHCP
-        })
-    return jsonify(data)
-
-
+# ----------------------------
+# Inicializar servidor (apenas 1 vez)
+# ----------------------------
 
 @app.route("/init-server")
 def init_server():
-    servidor = Servidor(
-        nome="Servidor Local",
-        fabricante="Máquina Local",
-        cpu_nucleos=4,
-        ram=8,
-        disco=500,
-        estado="ativo"
-    )
-    db.session.add(servidor)
-    db.session.commit()
-    return jsonify({"status": "servidor criado"})
-
-# ----------------------------
-# Roda coleta de métricas automática
-# ----------------------------
-def run_collector():
     with app.app_context():
-        collect_metrics()
+        if not Servidor.query.first():
+            servidor = Servidor(
+                nome="Servidor Local",
+                fabricante="Local",
+                cpu_nucleos=psutil.cpu_count(logical=False),
+                ram=round(psutil.virtual_memory().total / (1024**3), 2),  # GB
+                disco=round(psutil.disk_usage('/').total / (1024**3), 2),  # GB
+                estado="ativo"
+            )
+            db.session.add(servidor)
+            db.session.commit()
+            return jsonify({"status": "Servidor criado"})
+        
+        return jsonify({"status": "Servidor já existe"})
 
+'''@app.route("/reset-database")
+def reset_database():
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+    return {"status": "Banco resetado com sucesso"}
+'''
+
+
+# ----------------------------
+# Retornar última métrica
+# ----------------------------
+@app.route("/metrics/latest")
+def metrics_latest():
+    ultima = Metrica.query.order_by(Metrica.data_hora.desc()).first()
+
+    if not ultima:
+        return jsonify([])
+
+    return jsonify([{
+        "cpu": ultima.cpu_uso,
+        "ram": ultima.ram_uso,
+        "disco": ultima.disco_uso
+    }])
+
+
+@app.route("/reset-database")
+def reset_database():
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+    return {"status": "Banco resetado com sucesso"}
+
+# ----------------------------
+# Thread de coleta automática
+# ----------------------------
+def background_collector():
+    intervalo = 30
+
+    while True:
+        inicio = time.time()
+
+        with app.app_context():
+            collect_metrics()
+
+        fim = time.time()
+        tempo_execucao = fim - inicio
+        tempo_restante = max(0, intervalo - tempo_execucao)
+
+        time.sleep(tempo_restante)
+
+# ----------------------------
+# Inicialização
+# ----------------------------
 if __name__ == "__main__":
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        thread = threading.Thread(target=background_collector)
+        thread.daemon = True
+        thread.start()
+
     app.run(debug=True)
