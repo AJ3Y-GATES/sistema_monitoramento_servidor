@@ -1,5 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 db = SQLAlchemy()
 
@@ -102,18 +104,23 @@ class Incidente(db.Model):
     estado = db.Column(db.String(20), default="aberto")
     observacao = db.Column(db.String(255))
 
+
 class Tecnico(db.Model):
     __tablename__ = "tecnico"
 
     id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    senha_hash = db.Column(db.String(200), nullable=False)
+    nivel = db.Column(db.String(20), default="tecnico")  # admin ou tecnico
+    criado_em = db.Column(db.DateTime, default=datetime.utcnow)
 
-    nome_completo = db.Column(db.String(255), nullable=False)
-    email = db.Column(db.String(255), unique=True)
-    telefone = db.Column(db.String(20))
+    def set_password(self, senha):
+        self.senha_hash = generate_password_hash(senha)
 
-    data_admissao = db.Column(db.DateTime)
-    estado = db.Column(db.String(20), default="ativo")
-    ultima_atividade = db.Column(db.DateTime)
+    def check_password(self, senha):
+        return check_password_hash(self.senha_hash, senha)
+
 
 class Relatorio(db.Model):
     __tablename__ = "relatorio"
@@ -147,3 +154,74 @@ class SystemLog(db.Model):
     nivel = db.Column(db.String(20))  # INFO, WARNING, ERROR
     origem = db.Column(db.String(100))
     mensagem = db.Column(db.Text)
+
+
+class ServicoEstado(db.Model):
+    """
+    Histórico de estados dos serviços Windows recebidos via payload do agente.
+    Populado automaticamente em agent_routes.py a cada ingest.
+    """
+    __tablename__ = "servico_estado"
+
+    id          = db.Column(db.Integer, primary_key=True)
+    servidor_id = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
+    nome        = db.Column(db.String(100), nullable=False)  # nome interno (ex: Spooler)
+    estado      = db.Column(db.String(30),  nullable=False)  # running, stopped, paused
+    registado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class Previsao(db.Model):
+    """
+    Previsões de degradação calculadas pelo predictor.py via APScheduler.
+    Substituída a cada ciclo — representa sempre o estado mais recente.
+    """
+    __tablename__ = "previsao"
+
+    id                 = db.Column(db.Integer, primary_key=True)
+    servidor_id        = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
+
+    # "cpu" | "ram" | "disco" | "servico"
+    componente         = db.Column(db.String(30), nullable=False)
+
+    # Para cpu/ram/disco: nome do componente. Para serviços: nome do serviço
+    detalhe            = db.Column(db.String(100))
+
+    valor_atual        = db.Column(db.Float)           # % actual (cpu/ram/disco)
+    tendencia_hora     = db.Column(db.Float)           # variação média por hora
+    horas_ate_critico  = db.Column(db.Float)           # None = não vai atingir limite
+
+    # "normal" | "aviso" | "critico"
+    nivel_risco        = db.Column(db.String(20), nullable=False, default="normal")
+
+    mensagem           = db.Column(db.String(255))     # texto legível para o dashboard
+    calculado_em       = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class HardwareSnapshot(db.Model):
+    """
+    Histórico de saúde física do hardware — snapshot por servidor a cada ingest.
+    Usado pelo hardware_predictor.py para detectar tendências de degradação.
+    """
+    __tablename__ = "hardware_snapshot"
+
+    id          = db.Column(db.Integer, primary_key=True)
+    servidor_id = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
+    registado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    # S.M.A.R.T. — por disco (JSON serializado)
+    smart_json          = db.Column(db.Text)   # lista de discos com atributos SMART
+
+    # RAM ECC
+    ecc_suportado       = db.Column(db.Boolean, default=False)
+    ecc_erros_corrigidos    = db.Column(db.Integer, default=0)
+    ecc_erros_nao_corrigidos = db.Column(db.Integer, default=0)
+
+    # CPU Throttling
+    cpu_freq_actual_mhz = db.Column(db.Float)
+    cpu_freq_max_mhz    = db.Column(db.Float)
+    cpu_throttling_pct  = db.Column(db.Float)
+
+    # Event Logs — número de erros de hardware nas últimas 24h
+    event_errors_count  = db.Column(db.Integer, default=0)
+    event_errors_json   = db.Column(db.Text)   # detalhes dos eventos
+

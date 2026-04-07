@@ -33,3 +33,100 @@ h2 { font-size: 18px; font-weight: 500; margin-bottom: 20px; display: flex; alig
 .t-time { color: #475569; } .t-info { color: var(--cyan); text-shadow: 0 0 5px var(--cyan); } .t-warn { color: var(--warning); } .t-err { color: var(--danger); font-weight: bold; }
 .cursor { display: inline-block; width: 8px; height: 15px; background: var(--text-main); animation: blink 1s step-end infinite; vertical-align: bottom; }
 @keyframes blink { 50% { opacity: 0; } }
+
+
+ /* ── Filtros ── */
+        .filtros {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .filtros select, .filtros input {
+            background: #080A10;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-family: 'Outfit';
+            font-size: 14px;
+            padding: 8px 14px;
+            outline: none;
+            transition: .3s;
+        }
+        .filtros select:focus, .filtros input:focus {
+            border-color: var(--cyan);
+        }
+        .btn-filtrar {
+            background: rgba(0,240,255,0.08);
+            border: 1px solid rgba(0,240,255,0.3);
+            color: var(--cyan);
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-family: 'Outfit';
+            font-size: 14px;
+            cursor: pointer;
+            transition: .3s;
+        }
+        .btn-filtrar:hover { background: rgba(0,240,255,0.15); }
+
+        /* ── Export buttons ── */
+        .export-group { display: flex; gap: 10px; }
+        .btn-export {
+            display: flex; align-items: center; gap: 8px;
+            padding: 11px 20px; border-radius: 10px;
+            font-family: 'Outfit'; font-weight: 600; font-size: 14px;
+            cursor: pointer; border: none; transition: .3s;
+        }
+        .btn-export.pdf {
+            background: var(--indigo);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(99,102,241,0.3);
+        }
+        .btn-export.pdf:hover  { transform: translateY(-2px); box-shadow: 0 0 25px rgba(99,102,241,0.5); }
+        .btn-export.excel {
+            background: rgba(16,185,129,0.12);
+            color: var(--success);
+            border: 1px solid rgba(16,185,129,0.3);
+        }
+        .btn-export.excel:hover { background: rgba(16,185,129,0.2); }
+
+        /* ── Tabela incidentes ── */
+        .tabela-cyber tbody tr:hover { background: rgba(255,255,255,0.02); cursor: default; }
+        .tabela-cyber td { vertical-align: middle; }
+        .risco-badge {
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+        }
+        .risco-alto    { background: rgba(239,68,68,0.12);  color: var(--danger);  border: 1px solid rgba(239,68,68,0.3); }
+        .risco-medio   { background: rgba(245,158,11,0.12); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+        .risco-baixo   { background: rgba(16,185,129,0.12); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+        .estado-badge  { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .est-aberto    { background: rgba(239,68,68,0.12);  color: var(--danger);  border: 1px solid rgba(239,68,68,0.3); }
+        .est-resolvido { background: rgba(16,185,129,0.12); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+
+        /* ── Cards MTTR ── */
+        .val.loading { font-size: 24px; color: var(--text-muted); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+        /* ── Terminal logs ── */
+        .log-line { display: block; }
+        .log-line + .log-line { margin-top: 2px; }
+
+        /* ── Tabela wrapper com scroll ── */
+        .tabela-wrapper { overflow-x: auto; max-height: 340px; overflow-y: auto; }
+        .tabela-wrapper::-webkit-scrollbar { width: 4px; height: 4px; }
+        .tabela-wrapper::-webkit-scrollbar-track { background: transparent; }
+        .tabela-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        /* ── MTTR por servidor ── */
+        .mttr-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+        .mttr-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .mttr-row .srv-name { flex: 1; color: var(--text-muted); }
+        .mttr-row .mttr-val { font-weight: 600; color: var(--text-main); min-width: 60px; text-align: right; }
+        .barra-fundo { flex: 2; height: 6px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; }
+        .barra-fill  { height: 100%; border-radius: 10px; transition: width .6s ease; }
+        .barra-fill.ok  { background: var(--cyan); }
+        .barra-fill.med { background: var(--warning); }
+        .barra-fill.bad { background: var(--danger); }
+
+        .sidebar-footer { margin-top: auto; padding: 20px 30px; color: var(--text-muted); font-size: 13px; }
+        .empty-row td { text-align: center; color: var(--text-muted); padding: 30px; }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta authors="Adão Pombal - António de Jesus - Joaquim Maneco">
+  <title> IPPLS Server - Login </title>
+  <link rel="stylesheet" href="../static/css/style.css">
+  
+</head>
+<body>
+
+  <div class="login-card" aria-label="Login do servidor">
+    <div class="header">
+      <div class="icon" aria-hidden="true">
+      <img src="image/IPPLS_image.jpg" alt="IPPLS_image">
+        
+      </div>
+      <div class="title">IPPLS server</div>
+    </div>
+
+    <form action="/login" method="post" autocomplete="on">
+      <div class="field">
+        <label for="username">Usuário</label>
+        <input type="text" id="username" name="username" placeholder="Usuário" required />
+        <span class="icon-in" aria-hidden="true"></span>
+      </div>
+
+      <div class="field">
+        <label for="password">Senha</label>
+        <input type="password" id="password" name="password" placeholder="********" required />
+        <span class="icon-in" aria-hidden="true" style="right:34px;"></span>
+      </div>
+
+      <div class="options" aria-label="Opções de login" >
+        <label class="checkbox">
+          <input type="checkbox" name="remember"/> Lembrar-me </label>
+        <a class="forgot" href="#" aria-label="Esqueci minha senha">Esqueceu a Senha?</a>
+      </div>
+
+      <button class="btn" type="submit">Login</button>
+      <div class="copyright" style="margin-top:14px;">
+        © 2026 IPPLS server
+      </div>
+    </form>
+  </div>
+</body>
+</html>

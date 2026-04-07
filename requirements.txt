@@ -1,23 +1,20 @@
-# Framework principal
-Flask
-Flask-SQLAlchemy
 
-# Coleta de métricas
-psutil
-wmi              # Windows AD/DHCP/Hyper-V
+# Web framework
+flask>=3.0.0
+flask-sqlalchemy>=3.1.0
+flask-migrate>=4.0.0
 
-# Dashboard / Frontend
-Flask-SocketIO     # Opcional
-eventlet       # Requerido para SocketIO
+# Scheduler (jobs em background)
+apscheduler>=3.10.0
 
-# Manipulação de dados e previsão simples
-numpy
-pandas
+# Modelos preditivos
+numpy>=1.24.0
+statsmodels>=0.14.0
 
-# Relatórios PDF
+# Segurança
+werkzeug>=3.0.0
+
+# Utilitarios
+psutil>=5.9.0
+requests>=2.31.0
 reportlab
-fpdf
-
-# Utilitários
-python-dotenv
-python-dateutil
