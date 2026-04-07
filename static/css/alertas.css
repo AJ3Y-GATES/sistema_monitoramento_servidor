@@ -27,5 +27,49 @@ header { margin-bottom: 40px; } h1 { font-size: 32px; font-weight: 600; margin-b
 .alert-body p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
 .alert-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 15px; margin-left: 20px; }
 .time { font-size: 13px; color: var(--text-muted); font-family: monospace; }
-.btn-action { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: 'Outfit'; font-weight: 600; transition: 0.3s; }
+/*.btn-action { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: 'Outfit'; font-weight: 600; transition: 0.3s; }*/
 .btn-action:hover { background: var(--danger); color: #fff; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+
+
+
+#alertas-container{
+	padding: 10px;
+	border-radius: 5px;
+	margin-bottom: 10px;
+	opacity: 0;
+	transition: opacity 0.5s;
+}
+
+      /* ── Filtros ── */
+      .filtros {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .filtro-btn {
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.05);
+        color: #ccc;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+      }
+      .filtro-btn:hover  { background: rgba(255,255,255,0.1); }
+      .filtro-btn.active { background: #00d4ff22; border-color: #00d4ff; color: #00d4ff; }
+
+      /* ── Alerta resolvido ── */
+      .alert-item.resolvido { opacity: 0.45; }
+      .badge-resolvido {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(0,255,150,0.15);
+        color: #00ff96;
+        border: 1px solid #00ff9640;
+      }
+
+

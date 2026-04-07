@@ -3,83 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <title>IPPLS Server - Gestão</title>
-    <link rel="stylesheet" href="gestao.css">
+    <link rel="stylesheet" href="/static/css/gestao.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+    </style>
 </head>
 <body>
     <aside class="sidebar">
-        <!-- Sidebar Padrão -->
-        <div class="brand"><i class="ph-fill ph-hard-drives glow-cyan"></i><h2>IPPLS <span class="text-cyan">Server</span></h2></div>
+        <div class="brand">
+            <i class="ph-fill ph-hard-drives glow-cyan"></i>
+            <h2>IPPLS <span class="text-cyan">Server</span></h2>
+        </div>
         <nav>
-            <a href="dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a>
-            <a href="alertas.html"><i class="ph ph-bell-ringing"></i> Alertas</a>
-            <a href="historico.html"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
-            <a href="gestao.html" class="active"><i class="ph ph-users-three"></i> Gestão Técnica</a>
-            <a href="configuracoes.html"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+            <a href="/"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="/dashboard/alerts"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse"></span></a>
+            <a href="/dashboard/historico"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="/dashboard/tecnico" class="active"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="/dashboard/configuracoes"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
         </nav>
+        <div class="sidebar-footer">
+            <p><i class="ph ph-map-pin"></i> Datacenter AO · 2026</p>
+        </div>
     </aside>
-    
+
     <main class="content">
         <header>
-            <h1>Centro de Comando Operacional</h1>
-            <p class="subtitle">Gestão de acessos da equipa de infraestrutura e redes</p>
+            <div>
+                <h1>Centro de Comando Operacional</h1>
+                <p class="subtitle">Gestão de acessos da equipa de infraestrutura e redes</p>
+            </div>
         </header>
-        
+
         <div class="grid-2">
+            <!-- ── Lista de Técnicos ── -->
             <div class="card glass">
                 <h2><i class="ph ph-shield-star"></i> Operadores Ativos</h2>
-                <div class="team-list">
-                    <div class="user-card">
-                        <div class="avatar"><i class="ph-fill ph-user"></i></div>
-                        <div class="user-info">
-                            <strong>Carlos Mendes</strong>
-                            <span>Infraestrutura Core</span>
-                        </div>
-                        <div class="actions">
-                            <button class="icon-btn edit"><i class="ph ph-pencil-simple"></i></button>
-                            <button class="icon-btn del"><i class="ph ph-trash"></i></button>
-                        </div>
-                    </div>
-                    <div class="user-card">
-                        <div class="avatar cyan"><i class="ph-fill ph-user-circle"></i></div>
-                        <div class="user-info">
-                            <strong>Ana Costa</strong>
-                            <span>Especialista DHCP/Redes</span>
-                        </div>
-                        <div class="actions">
-                            <button class="icon-btn edit"><i class="ph ph-pencil-simple"></i></button>
-                            <button class="icon-btn del"><i class="ph ph-trash"></i></button>
-                        </div>
+                <div class="team-list" id="team-list">
+                    <div class="empty-state">
+                        <span class="spinner"></span> A carregar operadores…
                     </div>
                 </div>
             </div>
 
+            <!-- ── Formulário Criar ── -->
             <div class="card glass">
                 <h2><i class="ph ph-key"></i> Conceder Nova Credencial</h2>
-                <form class="cyber-form">
+                <div class="cyber-form">
+                    <div class="input-group">
+                        <label>Nome Completo</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-user"></i>
+                            <input type="text" id="f-nome" placeholder="Nome do técnico" required>
+                        </div>
+                    </div>
                     <div class="input-group">
                         <label>E-mail Corporativo</label>
                         <div class="input-wrapper">
                             <i class="ph ph-envelope-simple"></i>
-                            <input type="email" placeholder="tecnico@ippls.edu">
+                            <input type="email" name="email" id="f-email" placeholder="tecnico@ippls.edu" required>
                         </div>
                     </div>
                     <div class="input-group">
-                        <label>Nível de Clearance (Acesso)</label>
+                        <label>Senha</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-lock-simple"></i>
+                            <input type="password" id="f-senha" placeholder="Senha de acesso" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Nível de Clearance</label>
                         <div class="input-wrapper">
                             <i class="ph ph-fingerprint"></i>
-                            <select>
-                                <option>Admin Nível 3 (Total)</option>
-                                <option>Operador Nível 2 (Serviços)</option>
-                                <option>Auditor Nível 1 (Leitura)</option>
+                            <select id="f-nivel">
+                                <option value="admin">Admin (Total)</option>
                             </select>
                         </div>
                     </div>
-                    <button type="button" class="btn-submit">Provisionar Acesso <i class="ph ph-arrow-right"></i></button>
-                </form>
+                    <button class="btn-submit" id="btn-criar" onclick="criarTecnico()">
+                        Provisionar Acesso <i class="ph ph-arrow-right"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </main>
+
+    <!-- ── Modal Editar ── -->
+    <div class="modal-overlay" id="modal-editar">
+        <div class="modal glass">
+            <h2><i class="ph ph-pencil-simple"></i> Editar Operador</h2>
+            <input type="hidden" id="e-id">
+            <div class="cyber-form">
+                <div class="input-group">
+                    <label>Nome Completo</label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-user"></i>
+                        <input type="text" id="e-nome" placeholder="Nome do técnico">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>E-mail Corporativo</label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-envelope-simple"></i>
+                        <input type="email" id="e-email" placeholder="tecnico@ippls.edu">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Nova Senha <span style="color:var(--text-muted);font-size:12px">(deixar vazio para manter)</span></label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-lock-simple"></i>
+                        <input type="password" id="e-senha" placeholder="Nova senha (opcional)">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Nível de Clearance</label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-fingerprint"></i>
+                        <select id="e-nivel">
+                            <option value="tecnico">Técnico</option>
+                            <option value="admin">Admin (Total)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-submit" style="margin-top:0;padding:12px 24px" onclick="salvarEdicao()">
+                    Guardar <i class="ph ph-check"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Toast ── -->
+    <div class="toast" id="toast"></div>
+
+    <script src="/static/js/gestao.js"></script>
 </body>
 </html>

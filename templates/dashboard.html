@@ -14,14 +14,14 @@
             <h2>IPPLS <span class="text-cyan">Server</span></h2>
         </div>
         <nav>
-            <a href="dashboard.html" class="active"><i class="ph ph-squares-four"></i> Dashboard</a>
-            <a href="alertas.html"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse">1</span></a>
-            <a href="historico.html"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
-            <a href="gestao.html"><i class="ph ph-users-three"></i> Gestão Técnica</a>
-            <a href="configuracoes.html"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+            <a href="/" class="active"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="/dashboard/alerts"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse"></span></a>
+            <a href="/dashboard/historico"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
+            <a href="/dashboard/tecnico"><i class="ph ph-users-three"></i> Gestão Técnica</a>
+            <a href="/dashboard/configuracoes"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
         </nav>
         <div class="sidebar-footer">
-            <p><i class="ph ph-map-pin"></i> Datacenter AO • 2026</p>
+            <p><i class="ph ph-map-pin"></i> Datacenter AO . 2026</p>
         </div>
     </aside>
     
@@ -38,57 +38,36 @@
             <div class="card glass">
                 <div class="card-top"><i class="ph ph-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
                 <h3>Processamento (CPU)</h3>
-                <div class="metric-value text-cyan" id="cpu-value">-<span>%</span></div>
+                <div class="metric-value text-cyan" id="card-cpu">-<span>%</span></div>
             </div>
             <div class="card glass">
                 <div class="card-top"><i class="ph ph-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
                 <h3>Memória (RAM)</h3>
-                <div class="metric-value text-warning" id="ram-value">-<span>%</span></div>
+                <div class="metric-value text-warning" id="card-ram">-<span>%</span></div>
             </div>
             <div class="card glass glow-danger-box">
                 <div class="card-top"><i class="ph ph-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
                 <h3>Armazenamento</h3>
-                <div class="metric-value text-danger" id="disco-value">-<span>%</span></div>
+                <div class="metric-value text-danger" id="card-disco">-<span>%</span></div>
             </div>
             <div class="card glass">
-                <div class="card-top"><i class="ph ph-thermometer text-success"></i> <span class="status-text text-success">Estável</span></div>
+                <div class="card-top"><i class="ph ph-thermometer text-success"></i> <span class="status-text text-success" id="card-temp-status">Estável</span></div>
                 <h3>Temperatura</h3>
-                <div class="metric-value text-success">42<span>°C</span></div>
+                <div class="metric-value text-success" id="card-temperatura">-<span>°C</span></div>
             </div>
         </div>
-
         <div class="grid-2">
             <div class="card glass">
-                <h2><i class="ph ph-activity"></i> Serviços Críticos</h2>
-                <ul class="lista-servicos">
-                    <li><i class="ph-fill ph-shield-check text-success"></i> <div><strong>Backups Locais</strong><span>Sincronizado e Operacional</span></div></li>
-                    <li><i class="ph-fill ph-student text-success"></i> <div><strong>Portal Acadêmico</strong><span>Operacional (Latência: 12ms)</span></div></li>
-                    <li><i class="ph-fill ph-briefcase text-warning"></i> <div><strong>Portal Administrativo</strong><span>Lentidão detectada no Banco de Dados</span></div></li>
-                    <li><i class="ph-fill ph-router text-danger pulse"></i> <div><strong>Serviço DHCP</strong><span>Falha iminente. Esgotamento de escopo.</span></div></li>
+                <h2><i class="ph ph-activity"></i> Serviços Windows</h2>
+                <ul class="lista-servicos" id="services-container">
+                    <li><i class="ph ph-spinner text-muted"></i> <div><strong>A carregar…</strong><span>Aguardando dados do agente</span></div></li>
                 </ul>
             </div>
 
-            <div class="card glass">
-                <h2><i class="ph ph-trend-up"></i> Forecasting (Predição via IA)</h2>
-                <div class="tendencia">
-                    <div class="tendencia-header">
-                        <strong><i class="ph ph-hard-drive"></i> Saturação de Discos (/dev/sda1)</strong>
-                        <span class="text-danger">Previsão: 100% em 12 dias</span>
-                    </div>
-                    <div class="barra-fundo"><div class="barra-progresso bg-danger glow-danger-bar" style="width: 95%;"></div></div>
-                </div>
-                <div class="tendencia">
-                    <div class="tendencia-header">
-                        <strong><i class="ph ph-plugs"></i> Esgotamento de IPs DHCP</strong>
-                        <span class="text-warning">Previsão: Saturação total em 48 horas</span>
-                    </div>
-                    <div class="barra-fundo"><div class="barra-progresso bg-warning" style="width: 85%;"></div></div>
-                </div>
-            </div>
         </div>
     </main>
 
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="/static/js/dashboard.js"></script>
 
 </body>
 </html>
