@@ -136,7 +136,7 @@ def ingest_metrics():
 
         # ── Persiste saúde física do hardware ────────────────────
         hw = data.get("hardware_health", {})
-        if hw:
+        if True:  # guarda sempre — mesmo vazio, para histórico e testes
             snap = HardwareSnapshot(
                 servidor_id              = servidor.id,
                 smart_json               = json.dumps(hw.get("smart", [])),

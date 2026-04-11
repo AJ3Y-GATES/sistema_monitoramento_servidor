@@ -137,6 +137,84 @@ function atualizarTemperatura(temperaturas) {
   }
 }
 
+
+// ─────────────────────────────────────────────
+//  Tendências & Previsões
+// ─────────────────────────────────────────────
+const FORECAST_ICONES = {
+  cpu:              "ph-cpu",
+  ram:              "ph-memory",
+  disco:            "ph-database",
+  servico:          "ph-gear",
+  hardware_disco:   "ph-hard-drive",
+  hardware_ram:     "ph-circuit-board",
+  hardware_cpu:     "ph-cpu",
+  hardware_events:  "ph-warning",
+};
+
+const FORECAST_CORES = {
+  normal:  "text-cyan",
+  aviso:   "text-warning",
+  critico: "text-danger",
+};
+
+function slopeIcone(slope) {
+  if (!slope && slope !== 0) return "";
+  if (slope >  1.0) return ' <i class="ph ph-trend-up text-danger" title="Crescimento rápido"></i>';
+  if (slope >  0.1) return ' <i class="ph ph-trend-up text-warning" title="Em crescimento"></i>';
+  if (slope < -0.1) return ' <i class="ph ph-trend-down text-cyan" title="A diminuir"></i>';
+  return ' <i class="ph ph-minus text-muted" title="Estável"></i>';
+}
+
+async function buscarPrevisoes() {
+  const container = document.getElementById("forecast-container");
+  if (!container) return;
+
+  try {
+    const resp = await fetch("/metrics/forecast");
+
+    if (resp.status === 204) {
+      container.innerHTML = `<li><i class="ph ph-hourglass text-muted"></i> <div><strong>A aguardar dados</strong><span>O predictor corre a cada 5 minutos</span></div></li>`;
+      return;
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+    const dados = await resp.json();
+
+    // Flatten todas as previsões — exclui serviços (já mostrados no card da esquerda)
+    const previsoes = Object.values(dados).flat().filter(p => p.componente !== 'servico');
+
+    if (!previsoes.length) {
+      container.innerHTML = `<li><i class="ph ph-hourglass text-muted"></i> <div><strong>Sem previsões</strong><span>Dados insuficientes ainda</span></div></li>`;
+      return;
+    }
+
+    // Ordena: crítico → aviso → normal
+    const ordem = { critico: 0, aviso: 1, normal: 2 };
+    previsoes.sort((a, b) => (ordem[a.nivel_risco] ?? 3) - (ordem[b.nivel_risco] ?? 3));
+
+    container.innerHTML = previsoes.map(p => {
+      const cor    = FORECAST_CORES[p.nivel_risco] ?? "text-muted";
+      const icone  = FORECAST_ICONES[p.componente] ?? "ph-chart-line-up";
+      const pulseC = p.nivel_risco === "critico" ? " pulse" : "";
+      const horas  = p.horas_ate_critico ? ` — crítico em ~${p.horas_ate_critico}h` : "";
+      const slope  = slopeIcone(p.tendencia_hora);
+
+      return `<li>
+        <i class="ph-fill ${icone} ${cor}${pulseC}"></i>
+        <div>
+          <strong>${p.mensagem}${slope}</strong>
+          <span>${p.detalhe}${horas}</span>
+        </div>
+      </li>`;
+    }).join("");
+
+  } catch (err) {
+    container.innerHTML = `<li><i class="ph ph-warning text-muted"></i> <div><strong>Erro</strong><span>${err.message}</span></div></li>`;
+    console.error("Erro ao buscar previsões:", err);
+  }
+}
+
 // ─────────────────────────────────────────────
 //  Fetch à API — lê do agente Windows
 // ─────────────────────────────────────────────
@@ -177,3 +255,7 @@ async function buscarMetricas() {
 console.log("Dashboard JS carregado — modo agente Windows!");
 buscarMetricas();
 setInterval(buscarMetricas, INTERVALO_MS);
+
+// Previsões — actualiza a cada 30s (predictor corre a cada 5 min)
+buscarPrevisoes();
+setInterval(buscarPrevisoes, 30000);

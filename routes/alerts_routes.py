@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, render_template
 from models.models import Alerta, Servidor, db
 from datetime import datetime
+from services.incident_engine import fechar_por_alerta
 
 alerts_bp = Blueprint("alerts", __name__)
 
@@ -67,6 +68,7 @@ def resolver_alerta(alerta_id):
         return jsonify({"erro": "Alerta não encontrado"}), 404
     alerta.status = "resolvido"
     db.session.commit()
+    fechar_por_alerta(alerta_id)
     return jsonify({
         "mensagem":  "Alerta resolvido",
         "alerta_id": alerta.id,

@@ -18,9 +18,10 @@ Resultados guardados na tabela Previsao (substituição total por servidor).
 
 import logging
 import numpy as np
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from models.models import db, Metrica, ServicoEstado, Previsao
+from services.log_helper import log_info, log_warning
 
 log = logging.getLogger("predictor")
 
@@ -112,7 +113,7 @@ def _consenso(rl, hw):
 #  Previsão por componente (CPU / RAM / Disco)
 # ─────────────────────────────────────────────
 def _prever_metrica(servidor_id, campo):
-    limite   = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=HISTORICO_MIN)
+    limite   = datetime.utcnow() - timedelta(minutes=HISTORICO_MIN)
     attr_map = {"cpu": "cpu_uso", "ram": "ram_uso", "disco": "disco_uso"}
 
     registos = (
@@ -174,7 +175,7 @@ def _prever_metrica(servidor_id, campo):
 #  Serviços — frequência de falhas
 # ─────────────────────────────────────────────
 def _prever_servicos(servidor_id):
-    limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=HISTORICO_SVC_H)
+    limite = datetime.utcnow() - timedelta(hours=HISTORICO_SVC_H)
     registos = (
         ServicoEstado.query
         .filter(ServicoEstado.servidor_id == servidor_id, ServicoEstado.registado_em >= limite)
@@ -229,7 +230,7 @@ def calcular_previsoes(app):
     """
     with app.app_context():
         try:
-            limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=INTERVALO_MIN * 2)
+            limite = datetime.utcnow() - timedelta(minutes=INTERVALO_MIN * 2)
             servidor_ids = [
                 row[0] for row in
                 db.session.query(Metrica.servidor_id)
@@ -254,6 +255,11 @@ def calcular_previsoes(app):
                     db.session.bulk_save_objects(novas)
                     db.session.commit()
                     log.info(f"Previsões actualizadas — servidor {sid} ({len(novas)} registos)")
+                    criticos = [p for p in novas if p.nivel_risco == "critico"]
+                    if criticos:
+                        log_warning("predictor", f"Previsao critica — servidor {sid}: " + ", ".join(p.componente for p in criticos))
+                    else:
+                        log_info("predictor", f"Previsoes actualizadas — servidor {sid} ({len(novas)} registos)")
 
         except Exception as e:
             db.session.rollback()

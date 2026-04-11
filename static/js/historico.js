@@ -142,6 +142,15 @@
         }
     }
 
+
+    // ─────────────────────────────────────────────
+    //  Exportar CSV
+    // ─────────────────────────────────────────────
+    function exportarCSV() {
+        const dias = document.getElementById("f-dias").value;
+        window.location.href = `/api/historico/exportar/csv?dias=${dias}`;
+    }
+
     // ─────────────────────────────────────────────
     //  Reload ao mudar filtros
     // ─────────────────────────────────────────────

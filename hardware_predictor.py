@@ -89,7 +89,7 @@ def _upsert_previsao(servidor_id, componente, detalhe, valor_atual,
 # ─────────────────────────────────────────────
 #  Regressão linear simples (tendência de crescimento)
 # ─────────────────────────────────────────────
-def _tendencia(valores: list) -> tuple[float, float | None]:
+def _tendencia(valores: list) -> tuple:
     """
     Devolve (slope_por_snapshot, horas_ate_N) onde N é o ponto em que
     o valor atinge o dobro do último — proxy de degradação acelerada.

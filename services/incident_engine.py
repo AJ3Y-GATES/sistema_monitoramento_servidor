@@ -27,6 +27,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from models.models import db, Incidente, Alerta, Previsao
+from services.log_helper import log_info, log_warning
 
 log = logging.getLogger("incident_engine")
 
@@ -35,7 +36,7 @@ log = logging.getLogger("incident_engine")
 # ─────────────────────────────────────────────
 SILENCIO_MIN   = 10      # minutos sem dados → agente silencioso
 TEMP_CRITICA_C = 85.0    # ºC acima deste valor → incidente
-DISCO_CHEIO    = 85.5    # % — disco considerado completamente cheio
+DISCO_CHEIO    = 99.5    # % — disco considerado completamente cheio
 
 
 # ─────────────────────────────────────────────
@@ -65,6 +66,7 @@ def _criar(servidor_id, tipo_falha, causa_raiz, impacto, risco, servicos_afetado
     db.session.add(inc)
     db.session.commit()
     log.warning(f"[INCIDENTE ABERTO] servidor={servidor_id} | {tipo_falha} | {causa_raiz}")
+    log_warning("incident_engine", f"Incidente aberto: {tipo_falha} — {causa_raiz}")
     return inc
 
 
@@ -80,6 +82,7 @@ def _fechar(inc, motivo=""):
         inc.observacao = motivo
     db.session.commit()
     log.info(f"[INCIDENTE FECHADO] id={inc.id} | {inc.tipo_falha} | duração={inc.duracao_min}min")
+    log_info("incident_engine", f"Incidente #{inc.id} fechado: {inc.tipo_falha} | MTTR={inc.duracao_min}min")
 
 
 # ─────────────────────────────────────────────
