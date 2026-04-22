@@ -11,6 +11,7 @@ import logging
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify
 from models.models import db, Servidor, Metrica, Alerta, HardwareSnapshot, ServicoEstado
+from services.log_helper import log_info, log_warning
 import json
 
 log = logging.getLogger(__name__)
@@ -116,6 +117,7 @@ def ingest_metrics():
             db.session.add(servidor)
             db.session.flush()
             log.info(f"Novo servidor registado: {agent_id}")
+            log_info("agent_routes", f"Novo servidor registado: {agent_id}")
 
         metrica = Metrica(
             servidor_id      = servidor.id,
@@ -169,9 +171,11 @@ def ingest_metrics():
         db.session.commit()
         log.info(f"BD actualizada — {agent_id} | CPU: {cpu_valor}%")
 
-        # Motor de incidentes
-        from services.incident_engine import processar_payload as _processar
-        _processar(servidor.id, data)
+        # Motor de incidentes + recuperacao automatica
+        from services.incident_engine import processar_payload_com_recuperacao as _processar
+        # agent_url aponta para o servidor de recuperacao do agente (porta 5001)
+        _agent_host = request.remote_addr or "127.0.0.1"
+        _processar(servidor.id, data, f"http://{_agent_host}:5001")
 
         return jsonify({"status": "saved", "servidor_id": servidor.id}), 201
 
@@ -294,6 +298,7 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
                     status      = "ativo",
                 ))
                 log.warning(f"Alerta {tipo.upper()} — {valor}% > {limite}%")
+                log_warning("agent_routes", f"Alerta {tipo.upper()} criado: {valor}% > {limite}% | servidor_id={servidor_id}")
         else:
             # Valor voltou ao normal — resolve alerta activo se existir
             alerta = Alerta.query.filter_by(
@@ -302,6 +307,7 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
             if alerta:
                 alerta.status = "resolvido"
                 log.info(f"Alerta {tipo.upper()} resolvido — {valor}% <= {limite}%")
+                log_info("agent_routes", f"Alerta {tipo.upper()} resolvido: {valor}% <= {limite}% | servidor_id={servidor_id}")
 
 
 def _verificar_servicos(servidor_id: int, servicos: list):

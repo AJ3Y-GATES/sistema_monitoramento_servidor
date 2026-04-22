@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 
 from models.models import db, Incidente, Alerta, Previsao
 from services.log_helper import log_info, log_warning
+from services.recovery_engine import tentar_recuperacao
 
 log = logging.getLogger("incident_engine")
 
@@ -257,6 +258,24 @@ def processar_payload(servidor_id: int, payload: dict):
     except Exception as e:
         db.session.rollback()
         log.error(f"Erro em processar_payload (servidor {servidor_id}): {e}", exc_info=True)
+
+
+def processar_payload_com_recuperacao(servidor_id: int, payload: dict, agent_url: str):
+    """
+    Versao extendida de processar_payload que tambem tenta recuperacao automatica.
+    Usar em agent_routes.py em vez de processar_payload quando o agent_url esta disponivel.
+    """
+    processar_payload(servidor_id, payload)
+
+    # Verifica incidentes abertos recem-criados e tenta recuperacao
+    from models.models import Incidente
+    incidentes_abertos = (
+        Incidente.query
+        .filter_by(servidor_id=servidor_id, estado="aberto")
+        .all()
+    )
+    for inc in incidentes_abertos:
+        tentar_recuperacao(servidor_id, inc.tipo_falha, agent_url, payload)
 
 
 # ─────────────────────────────────────────────
