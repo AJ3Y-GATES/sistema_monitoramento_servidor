@@ -17,10 +17,12 @@ Resultados guardados na tabela Previsao (substituição total por servidor).
 """
 
 import logging
+import uuid
+import time
 import numpy as np
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-from models.models import db, Metrica, ServicoEstado, Previsao
+from models.models import db, Metrica, ServicoEstado, Previsao, PrevisaoHistorico, PredictorJobRun
 from services.log_helper import log_info, log_warning
 
 log = logging.getLogger("predictor")
@@ -41,6 +43,8 @@ THRESHOLDS = {
 HW_MIN_PONTOS  = 10   # mínimo de pontos para Holt-Winters
 FALHAS_AVISO   = 2
 FALHAS_CRITICO = 4
+MIN_PONTOS_METRICA = 5
+MAX_RUNS_HISTORICO = 50
 
 
 # ─────────────────────────────────────────────
@@ -109,11 +113,22 @@ def _consenso(rl, hw):
     }
 
 
+def _agora_utc_naive():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _confianca(modelos_usados, n_pontos):
+    # confiança simples e explicável: mais modelos + mais pontos => maior confiança
+    base_modelo = 0.5 if modelos_usados == 1 else 0.8 if modelos_usados == 2 else 0.2
+    bonus_pontos = min(0.2, max(0, n_pontos - MIN_PONTOS_METRICA) * 0.01)
+    return round(min(1.0, base_modelo + bonus_pontos), 2)
+
+
 # ─────────────────────────────────────────────
 #  Previsão por componente (CPU / RAM / Disco)
 # ─────────────────────────────────────────────
 def _prever_metrica(servidor_id, campo):
-    limite   = datetime.utcnow() - timedelta(minutes=HISTORICO_MIN)
+    limite   = _agora_utc_naive() - timedelta(minutes=HISTORICO_MIN)
     attr_map = {"cpu": "cpu_uso", "ram": "ram_uso", "disco": "disco_uso"}
 
     registos = (
@@ -124,13 +139,30 @@ def _prever_metrica(servidor_id, campo):
     )
 
     valores = [getattr(r, attr_map[campo]) for r in registos if getattr(r, attr_map[campo]) is not None]
-    if len(valores) < 5:
-        return None
+    threshold   = THRESHOLDS[campo]
+    if len(valores) < MIN_PONTOS_METRICA:
+        mensagem = f"Dados insuficientes para prever {campo.upper()} (pontos={len(valores)}/{MIN_PONTOS_METRICA})"
+        return {
+            "previsao": {
+                "componente":        campo,
+                "detalhe":           f"{campo} [INSUF]",
+                "valor_atual":       round(valores[-1], 2) if valores else None,
+                "tendencia_hora":    0.0,
+                "horas_ate_critico": None,
+                "nivel_risco":       "normal",
+                "mensagem":          mensagem,
+            },
+            "explicabilidade": {
+                "threshold":      threshold,
+                "modelos_usados": 0,
+                "confianca":      0.2,
+                "status_previsao": "insuficiente",
+            },
+        }
 
     t0          = registos[0].data_coleta
     tempos      = [(r.data_coleta - t0).total_seconds() / 3600.0 for r in registos if getattr(r, attr_map[campo]) is not None]
     intervalo_h = tempos[-1] / max(len(tempos) - 1, 1)
-    threshold   = THRESHOLDS[campo]
     valor_atual = round(valores[-1], 2)
 
     rl = _regressao_linear(tempos, valores, threshold)
@@ -140,6 +172,7 @@ def _prever_metrica(servidor_id, campo):
     slope             = c["slope"]
     horas_ate_critico = c["horas_ate_critico"]
     modelos           = c["modelos_usados"]
+    confianca         = _confianca(modelos, len(valores))
 
     if valor_atual >= threshold:
         nivel_risco = "critico"
@@ -161,13 +194,21 @@ def _prever_metrica(servidor_id, campo):
     detalhe = f"{campo} [{label}]"
 
     return {
-        "componente":        campo,
-        "detalhe":           detalhe,
-        "valor_atual":       valor_atual,
-        "tendencia_hora":    slope,
-        "horas_ate_critico": horas_ate_critico,
-        "nivel_risco":       nivel_risco,
-        "mensagem":          mensagem,
+        "previsao": {
+            "componente":        campo,
+            "detalhe":           detalhe,
+            "valor_atual":       valor_atual,
+            "tendencia_hora":    slope,
+            "horas_ate_critico": horas_ate_critico,
+            "nivel_risco":       nivel_risco,
+            "mensagem":          mensagem,
+        },
+        "explicabilidade": {
+            "threshold":       threshold,
+            "modelos_usados":  modelos,
+            "confianca":       confianca,
+            "status_previsao": "ok",
+        },
     }
 
 
@@ -175,7 +216,7 @@ def _prever_metrica(servidor_id, campo):
 #  Serviços — frequência de falhas
 # ─────────────────────────────────────────────
 def _prever_servicos(servidor_id):
-    limite = datetime.utcnow() - timedelta(hours=HISTORICO_SVC_H)
+    limite = _agora_utc_naive() - timedelta(hours=HISTORICO_SVC_H)
     registos = (
         ServicoEstado.query
         .filter(ServicoEstado.servidor_id == servidor_id, ServicoEstado.registado_em >= limite)
@@ -208,13 +249,21 @@ def _prever_servicos(servidor_id):
             mensagem    = f"Serviço {nome} estável"
 
         resultado.append({
-            "componente":        "servico",
-            "detalhe":           nome,
-            "valor_atual":       taxa_falha,
-            "tendencia_hora":    None,
-            "horas_ate_critico": None,
-            "nivel_risco":       nivel_risco,
-            "mensagem":          mensagem,
+            "previsao": {
+                "componente":        "servico",
+                "detalhe":           nome,
+                "valor_atual":       taxa_falha,
+                "tendencia_hora":    None,
+                "horas_ate_critico": None,
+                "nivel_risco":       nivel_risco,
+                "mensagem":          mensagem,
+            },
+            "explicabilidade": {
+                "threshold":       None,
+                "modelos_usados":  0,
+                "confianca":       1.0 if total >= 3 else 0.6,
+                "status_previsao": "ok" if total >= 1 else "insuficiente",
+            },
         })
 
     return resultado
@@ -229,8 +278,13 @@ def calcular_previsoes(app):
         scheduler.add_job(lambda: calcular_previsoes(app), "interval", minutes=INTERVALO_MIN)
     """
     with app.app_context():
+        run_id = f"pred-{_agora_utc_naive().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        t0 = time.perf_counter()
+        job = PredictorJobRun(run_id=run_id, status="running", started_em=_agora_utc_naive())
+        db.session.add(job)
+        db.session.commit()
         try:
-            limite = datetime.utcnow() - timedelta(minutes=INTERVALO_MIN * 2)
+            limite = _agora_utc_naive() - timedelta(minutes=INTERVALO_MIN * 2)
             servidor_ids = [
                 row[0] for row in
                 db.session.query(Metrica.servidor_id)
@@ -239,21 +293,65 @@ def calcular_previsoes(app):
             ]
 
             if not servidor_ids:
+                job.status = "success"
+                job.finished_em = _agora_utc_naive()
+                job.duracao_ms = int((time.perf_counter() - t0) * 1000)
+                db.session.commit()
                 return
 
+            total_previsoes = 0
             for sid in servidor_ids:
                 novas = []
+                historico = []
                 for campo in ("cpu", "ram", "disco"):
-                    dados = _prever_metrica(sid, campo)
-                    if dados:
+                    pacote = _prever_metrica(sid, campo)
+                    if pacote:
+                        dados = pacote["previsao"]
+                        exp = pacote["explicabilidade"]
                         novas.append(Previsao(servidor_id=sid, **dados))
-                for dados in _prever_servicos(sid):
+                        historico.append(PrevisaoHistorico(
+                            run_id=run_id,
+                            servidor_id=sid,
+                            componente=dados["componente"],
+                            detalhe=dados["detalhe"],
+                            valor_atual=dados["valor_atual"],
+                            tendencia_hora=dados["tendencia_hora"],
+                            horas_ate_critico=dados["horas_ate_critico"],
+                            nivel_risco=dados["nivel_risco"],
+                            mensagem=dados["mensagem"],
+                            threshold=exp["threshold"],
+                            modelos_usados=exp["modelos_usados"],
+                            confianca=exp["confianca"],
+                            status_previsao=exp["status_previsao"],
+                            calculado_em=_agora_utc_naive(),
+                        ))
+                for pacote in _prever_servicos(sid):
+                    dados = pacote["previsao"]
+                    exp = pacote["explicabilidade"]
                     novas.append(Previsao(servidor_id=sid, **dados))
+                    historico.append(PrevisaoHistorico(
+                        run_id=run_id,
+                        servidor_id=sid,
+                        componente=dados["componente"],
+                        detalhe=dados["detalhe"],
+                        valor_atual=dados["valor_atual"],
+                        tendencia_hora=dados["tendencia_hora"],
+                        horas_ate_critico=dados["horas_ate_critico"],
+                        nivel_risco=dados["nivel_risco"],
+                        mensagem=dados["mensagem"],
+                        threshold=exp["threshold"],
+                        modelos_usados=exp["modelos_usados"],
+                        confianca=exp["confianca"],
+                        status_previsao=exp["status_previsao"],
+                        calculado_em=_agora_utc_naive(),
+                    ))
 
                 if novas:
                     Previsao.query.filter_by(servidor_id=sid).delete()
                     db.session.bulk_save_objects(novas)
+                    db.session.bulk_save_objects(historico)
                     db.session.commit()
+                    total_previsoes += len(novas)
                     log.info(f"Previsões actualizadas — servidor {sid} ({len(novas)} registos)")
                     criticos = [p for p in novas if p.nivel_risco == "critico"]
                     if criticos:
@@ -261,6 +359,26 @@ def calcular_previsoes(app):
                     else:
                         log_info("predictor", f"Previsoes actualizadas — servidor {sid} ({len(novas)} registos)")
 
+            # Mantém histórico curto por execuções
+            run_ids = [r[0] for r in db.session.query(PrevisaoHistorico.run_id).distinct().order_by(PrevisaoHistorico.run_id.desc()).all()]
+            antigos = run_ids[MAX_RUNS_HISTORICO:]
+            if antigos:
+                PrevisaoHistorico.query.filter(PrevisaoHistorico.run_id.in_(antigos)).delete(synchronize_session=False)
+
+            job.status = "success"
+            job.finished_em = _agora_utc_naive()
+            job.duracao_ms = int((time.perf_counter() - t0) * 1000)
+            job.servidores_processados = len(servidor_ids)
+            job.previsoes_geradas = total_previsoes
+            db.session.commit()
+
         except Exception as e:
             db.session.rollback()
+            job = db.session.get(PredictorJobRun, job.id)
+            if job:
+                job.status = "failed"
+                job.finished_em = _agora_utc_naive()
+                job.duracao_ms = int((time.perf_counter() - t0) * 1000)
+                job.excecao = str(e)[:500]
+                db.session.commit()
             log.error(f"Erro ao calcular previsões: {e}", exc_info=True)

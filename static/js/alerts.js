@@ -14,7 +14,8 @@ const TIPO_CONFIG = {
 };
 
 function getTipoConfig(tipo) {
-  return TIPO_CONFIG[tipo] || TIPO_CONFIG.default;
+  const base = (tipo || "").split("::")[0];
+  return TIPO_CONFIG[base] || TIPO_CONFIG.default;
 }
 
 // ── Formatar data/hora ────────────────────────
@@ -34,17 +35,22 @@ function formatarData(isoString) {
 
 // ── Renderizar um alerta ──────────────────────
 function renderAlerta(a) {
+  const tipoBase = a.tipo_base || (a.tipo || "").split("::")[0];
   const cfg   = getTipoConfig(a.tipo);
   const valor = a.valor > 0 ? `${a.valor}% (limite: ${a.limite}%)` : "";
   const resolvido = a.status === "resolvido";
+  const servicoNome = a.servico_nome || ((a.tipo || "").includes("::") ? a.tipo.split("::")[1] : null);
+  const titulo = tipoBase === "servico_parado" && servicoNome
+    ? `${cfg.label} (${servicoNome}) — ${a.servidor || "Servidor " + a.servidor_id}`
+    : `${cfg.label} — ${a.servidor || "Servidor " + a.servidor_id}`;
 
   return `
-    <div class="alert-item glass ${cfg.classe} ${resolvido ? "resolvido" : ""}" data-id="${a.id}" data-tipo="${a.tipo}">
+    <div class="alert-item glass ${cfg.classe} ${resolvido ? "resolvido" : ""}" data-id="${a.id}" data-tipo="${tipoBase}">
       <div class="alert-icon bg-${cfg.classe.replace("alert-", "")}-glow">
         <i class="ph ${cfg.icon}"></i>
       </div>
       <div class="alert-body">
-        <h3>${cfg.label} — ${a.servidor || "Servidor " + a.servidor_id}</h3>
+        <h3>${titulo}</h3>
         <p>${valor ? `Valor actual: <strong>${valor}</strong>` : "Serviço fora do ar"}</p>
       </div>
       <div class="alert-meta">
@@ -75,7 +81,7 @@ async function carregarAlertas() {
     // Filtra conforme o filtro activo
     const filtrados = filtroActivo === "todos"
       ? alertas
-      : alertas.filter(a => a.tipo === filtroActivo);
+      : alertas.filter(a => (a.tipo_base || (a.tipo || "").split("::")[0]) === filtroActivo);
 
     const container = document.getElementById("alertas-lista");
     if (!container) return;

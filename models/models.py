@@ -197,6 +197,46 @@ class Previsao(db.Model):
     calculado_em       = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
 
+class PrevisaoHistorico(db.Model):
+    """
+    Histórico versionado das previsões por execução (run_id) para auditoria.
+    """
+    __tablename__ = "previsao_historico"
+
+    id                 = db.Column(db.Integer, primary_key=True)
+    run_id             = db.Column(db.String(50), nullable=False, index=True)
+    servidor_id        = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
+    componente         = db.Column(db.String(30), nullable=False)
+    detalhe            = db.Column(db.String(100))
+    valor_atual        = db.Column(db.Float)
+    tendencia_hora     = db.Column(db.Float)
+    horas_ate_critico  = db.Column(db.Float)
+    nivel_risco        = db.Column(db.String(20), nullable=False, default="normal")
+    mensagem           = db.Column(db.String(255))
+    threshold          = db.Column(db.Float)
+    modelos_usados     = db.Column(db.Integer, default=0)
+    confianca          = db.Column(db.Float)
+    status_previsao    = db.Column(db.String(20), default="ok")  # ok | insuficiente
+    calculado_em       = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class PredictorJobRun(db.Model):
+    """
+    Saúde de cada execução do job preditivo.
+    """
+    __tablename__ = "predictor_job_run"
+
+    id                     = db.Column(db.Integer, primary_key=True)
+    run_id                 = db.Column(db.String(50), nullable=False, unique=True, index=True)
+    status                 = db.Column(db.String(20), nullable=False, default="running")  # running | success | failed
+    started_em             = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    finished_em            = db.Column(db.DateTime)
+    duracao_ms             = db.Column(db.Integer)
+    servidores_processados = db.Column(db.Integer, default=0)
+    previsoes_geradas      = db.Column(db.Integer, default=0)
+    excecao                = db.Column(db.String(500))
+
+
 class HardwareSnapshot(db.Model):
     """
     Histórico de saúde física do hardware — snapshot por servidor a cada ingest.

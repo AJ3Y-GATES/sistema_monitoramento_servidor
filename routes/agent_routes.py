@@ -312,14 +312,33 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
 
 def _verificar_servicos(servidor_id: int, servicos: list):
     for svc in servicos:
-        if svc.get("estado") != "running":
-            nome = svc.get("display_name") or svc.get("nome", "desconhecido")
-            db.session.add(Alerta(
-                servidor_id = servidor_id,
-                tipo        = "servico_parado",
-                valor       = 0,
-                limite      = 0,
-                data_alerta = datetime.now(timezone.utc).replace(tzinfo=None),
-                status      = "ativo",
-            ))
-            log.warning(f"Serviço parado — {nome} | servidor_id={servidor_id}")
+        nome = svc.get("display_name") or svc.get("nome", "desconhecido")
+        estado = (svc.get("estado") or "").lower()
+        # Guarda o nome do serviço no tipo para rastrear/fechar alerta corretamente por serviço.
+        tipo_alerta = f"servico_parado::{nome}"
+
+        if estado != "running":
+            ja_activo = Alerta.query.filter_by(
+                servidor_id=servidor_id,
+                tipo=tipo_alerta,
+                status="ativo",
+            ).first()
+            if not ja_activo:
+                db.session.add(Alerta(
+                    servidor_id = servidor_id,
+                    tipo        = tipo_alerta,
+                    valor       = 0,
+                    limite      = 0,
+                    data_alerta = datetime.now(timezone.utc).replace(tzinfo=None),
+                    status      = "ativo",
+                ))
+                log.warning(f"Serviço parado — {nome} | servidor_id={servidor_id}")
+        else:
+            alerta = Alerta.query.filter_by(
+                servidor_id=servidor_id,
+                tipo=tipo_alerta,
+                status="ativo",
+            ).first()
+            if alerta:
+                alerta.status = "resolvido"
+                log.info(f"Serviço normalizado — {nome} | servidor_id={servidor_id}")
