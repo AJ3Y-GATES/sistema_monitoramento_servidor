@@ -79,6 +79,7 @@ def ingest_metrics():
     agent_cache[agent_id] = {
         "agent_id":  agent_id,
         "timestamp": data_hora.isoformat(),
+        # ── Valores resumidos (dashboard principal) ──
         "cpu":       cpu_valor,
         "ram":       round(memoria.get("ram_percent") or 0, 1),
         "disco":     round(_disco_percent(disco_raw), 1),
@@ -87,8 +88,13 @@ def ingest_metrics():
         "rede_out":  round(_rede_total_mb(rede, "bytes_enviados"), 2),
         "processos": len(processos),
         "servicos":  servicos,
-        # Expõe o contador de CPU alta para o dashboard se necessário
         "cpu_ciclos_alto": _cpu_ciclos_alto.get(agent_id, 0),
+        # ── Payload completo (tooltip de detalhes) ──
+        "cpu_raw":    cpu,
+        "memoria":    memoria,
+        "disco_raw":  disco_raw,
+        "rede_raw":   rede,
+        "sistema":    data.get("sistema", {}),
     }
 
     # ── 2. Lógica de CPU sustentada ──────────────────────────────
@@ -222,24 +228,42 @@ def _actualizar_cpu_sustentada(agent_id: str, cpu_valor: float):
 
 def _gravar_alerta_cpu_se_necessario(servidor_id: int, agent_id: str, cpu_valor: float):
     """
-    Grava alerta de CPU na BD apenas se:
-    - CPU estiver alta há 2 minutos (CICLOS_CPU_LIMITE ciclos)
-    - E ainda não foi criado alerta para este episódio
+    Cria/actualiza/resolve alerta de CPU com upsert seguro:
+    - Cria se nao existir alerta activo (verifica BD, nao apenas flag em memoria)
+    - Actualiza valor se ja existir — sem duplicados mesmo apos reinicio do Flask
+    - Resolve automaticamente quando CPU baixa do limite
     """
     ciclos = _cpu_ciclos_alto.get(agent_id, 0)
-    ja_alertado = _cpu_alerta_activo.get(agent_id, False)
 
-    if ciclos >= CICLOS_CPU_LIMITE and not ja_alertado:
-        db.session.add(Alerta(
-            servidor_id = servidor_id,
-            tipo        = "cpu",
-            valor       = round(cpu_valor, 2),
-            limite      = LIMITE_CPU,
-            data_alerta = datetime.now(timezone.utc).replace(tzinfo=None),
-            status      = "ativo",
-        ))
+    if ciclos >= CICLOS_CPU_LIMITE:
+        ja_activo = Alerta.query.filter_by(
+            servidor_id=servidor_id, tipo="cpu", status="ativo"
+        ).first()
+        if ja_activo:
+            ja_activo.valor       = round(cpu_valor, 2)
+            ja_activo.data_alerta = datetime.now(timezone.utc).replace(tzinfo=None)
+        else:
+            db.session.add(Alerta(
+                servidor_id = servidor_id,
+                tipo        = "cpu",
+                valor       = round(cpu_valor, 2),
+                limite      = LIMITE_CPU,
+                data_alerta = datetime.now(timezone.utc).replace(tzinfo=None),
+                status      = "ativo",
+            ))
+            log.warning(f"Alerta CPU criado — {agent_id}: {cpu_valor}%")
+            log_warning("agent_routes", f"Alerta CPU criado: {cpu_valor}% > {LIMITE_CPU}% | servidor_id={servidor_id}")
         _cpu_alerta_activo[agent_id] = True
-        log.warning(f"Alerta CPU gravado — {agent_id}: {cpu_valor}% por 2+ minutos")
+    else:
+        # CPU abaixo do limite — resolve alerta activo se existir
+        alerta = Alerta.query.filter_by(
+            servidor_id=servidor_id, tipo="cpu", status="ativo"
+        ).first()
+        if alerta:
+            alerta.status = "resolvido"
+            log.info(f"Alerta CPU resolvido — {agent_id}: {cpu_valor}%")
+            log_info("agent_routes", f"Alerta CPU resolvido: {cpu_valor}% <= {LIMITE_CPU}% | servidor_id={servidor_id}")
+        _cpu_alerta_activo[agent_id] = False
 
 
 # ────────────────────────────────────────────────────────────────
@@ -284,11 +308,14 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
     ]
     for tipo, valor, limite in checks:
         if valor is not None and valor > limite:
-            # Só cria alerta se não existir um activo do mesmo tipo para este servidor
             ja_activo = Alerta.query.filter_by(
                 servidor_id=servidor_id, tipo=tipo, status="ativo"
             ).first()
-            if not ja_activo:
+            if ja_activo:
+                # Actualiza valor — sem criar duplicado
+                ja_activo.valor       = round(valor, 2)
+                ja_activo.data_alerta = datetime.now(timezone.utc).replace(tzinfo=None)
+            else:
                 db.session.add(Alerta(
                     servidor_id = servidor_id,
                     tipo        = tipo,
@@ -312,10 +339,10 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
 
 def _verificar_servicos(servidor_id: int, servicos: list):
     for svc in servicos:
-        nome = svc.get("display_name") or svc.get("nome", "desconhecido")
-        estado = (svc.get("estado") or "").lower()
-        # Guarda o nome do serviço no tipo para rastrear/fechar alerta corretamente por serviço.
-        tipo_alerta = f"servico_parado::{nome}"
+        nome_interno = svc.get("nome", "")
+        display      = svc.get("display_name") or nome_interno or "desconhecido"
+        estado       = (svc.get("estado") or "").lower()
+        tipo_alerta  = f"servico_parado::{display}"
 
         if estado != "running":
             ja_activo = Alerta.query.filter_by(
@@ -323,7 +350,10 @@ def _verificar_servicos(servidor_id: int, servicos: list):
                 tipo=tipo_alerta,
                 status="ativo",
             ).first()
-            if not ja_activo:
+            if ja_activo:
+                # Upsert — actualiza timestamp sem criar duplicado
+                ja_activo.data_alerta = datetime.now(timezone.utc).replace(tzinfo=None)
+            else:
                 db.session.add(Alerta(
                     servidor_id = servidor_id,
                     tipo        = tipo_alerta,
@@ -332,7 +362,8 @@ def _verificar_servicos(servidor_id: int, servicos: list):
                     data_alerta = datetime.now(timezone.utc).replace(tzinfo=None),
                     status      = "ativo",
                 ))
-                log.warning(f"Serviço parado — {nome} | servidor_id={servidor_id}")
+                log.warning(f"Servico parado — {display} | servidor_id={servidor_id}")
+                log_warning("agent_routes", f"Alerta servico parado: {display} | servidor_id={servidor_id}")
         else:
             alerta = Alerta.query.filter_by(
                 servidor_id=servidor_id,
@@ -341,4 +372,5 @@ def _verificar_servicos(servidor_id: int, servicos: list):
             ).first()
             if alerta:
                 alerta.status = "resolvido"
-                log.info(f"Serviço normalizado — {nome} | servidor_id={servidor_id}")
+                log.info(f"Servico normalizado — {display} | servidor_id={servidor_id}")
+                log_info("agent_routes", f"Alerta servico resolvido: {display} | servidor_id={servidor_id}")

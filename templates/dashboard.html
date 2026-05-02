@@ -34,18 +34,21 @@
             <div class="system-status ok"><i class="ph-fill ph-check-circle"></i> Sistema Online</div>
         </header>
         
+        <!-- Tooltip de detalhes -->
+        <div id="metric-tooltip" class="metric-tooltip glass" style="display:none"></div>
+
         <div class="grid-saude">
-            <div class="card glass">
+            <div class="card glass" data-metric="cpu">
                 <div class="card-top"><i class="ph ph-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
                 <h3>Processamento (CPU)</h3>
                 <div class="metric-value text-cyan" id="card-cpu">-<span>%</span></div>
             </div>
-            <div class="card glass">
+            <div class="card glass" data-metric="ram">
                 <div class="card-top"><i class="ph ph-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
                 <h3>Memória (RAM)</h3>
                 <div class="metric-value text-warning" id="card-ram">-<span>%</span></div>
             </div>
-            <div class="card glass glow-danger-box">
+            <div class="card glass glow-danger-box" data-metric="disco">
                 <div class="card-top"><i class="ph ph-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
                 <h3>Armazenamento</h3>
                 <div class="metric-value text-danger" id="card-disco">-<span>%</span></div>

@@ -67,7 +67,7 @@ class Servico(db.Model):
 class Alerta(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     servidor_id = db.Column(db.Integer, db.ForeignKey('servidor.id'), nullable=False)
-    tipo = db.Column(db.String(20), nullable=False)  # cpu, ram, disco
+    tipo = db.Column(db.String(120), nullable=False)  # cpu, ram, disco, servico_parado::nome
     valor = db.Column(db.Float, nullable=False)
     limite = db.Column(db.Float, nullable=False)
     data_alerta = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
