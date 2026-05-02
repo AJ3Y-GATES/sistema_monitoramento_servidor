@@ -1,12 +1,3 @@
-"""
-routes/agent_routes.py
-──────────────────────
-Recebe métricas do agente Windows de 5 em 5s.
-- Guarda sempre em cache (RAM) → dashboard em tempo real
-- Guarda na BD a cada 6ª recepção (30s) → histórico e relatórios
-- Alerta de CPU só é gerado após 2 minutos consecutivos acima do limite
-"""
-
 import logging
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify
@@ -18,10 +9,10 @@ log = logging.getLogger(__name__)
 
 agent_bp = Blueprint("agent", __name__, url_prefix="/api")
 
-# ── Token de segurança ───────────────────────────────────────────
+# -- Token de segurança -------------------------------------------
 AGENT_TOKEN = "ALTERE_PARA_TOKEN_SECRETO"
 
-# ── Limites ──────────────────────────────────────────────────────
+# -- Limites ------------------------------------------------------
 LIMITE_CPU   = 85.0
 LIMITE_RAM   = 80.0
 LIMITE_DISCO = 75.0
@@ -227,12 +218,7 @@ def _actualizar_cpu_sustentada(agent_id: str, cpu_valor: float):
 
 
 def _gravar_alerta_cpu_se_necessario(servidor_id: int, agent_id: str, cpu_valor: float):
-    """
-    Cria/actualiza/resolve alerta de CPU com upsert seguro:
-    - Cria se nao existir alerta activo (verifica BD, nao apenas flag em memoria)
-    - Actualiza valor se ja existir — sem duplicados mesmo apos reinicio do Flask
-    - Resolve automaticamente quando CPU baixa do limite
-    """
+
     ciclos = _cpu_ciclos_alto.get(agent_id, 0)
 
     if ciclos >= CICLOS_CPU_LIMITE:

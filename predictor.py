@@ -1,6 +1,6 @@
 """
 predictor.py — Previsão de Degradação de Componentes
-══════════════════════════════════════════════════════════════════
+
 Modelos:
   1. Regressão Linear  (numpy)       — tendência global de longo prazo
   2. Holt-Winters      (statsmodels) — tendência + sazonalidade a curto prazo
@@ -13,7 +13,7 @@ Serviços: frequência de falhas (stopped) — não usa modelos numéricos
 
 Chamado pelo APScheduler a cada INTERVALO_MIN minutos.
 Resultados guardados na tabela Previsao (substituição total por servidor).
-══════════════════════════════════════════════════════════════════
+
 """
 
 import logging
@@ -273,10 +273,7 @@ def _prever_servicos(servidor_id):
 #  Entrada principal — scheduler
 # ─────────────────────────────────────────────
 def calcular_previsoes(app):
-    """
-    Uso no app.py:
-        scheduler.add_job(lambda: calcular_previsoes(app), "interval", minutes=INTERVALO_MIN)
-    """
+
     with app.app_context():
         run_id = f"pred-{_agora_utc_naive().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
         t0 = time.perf_counter()

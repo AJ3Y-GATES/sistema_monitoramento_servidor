@@ -1,16 +1,3 @@
-"""
-routes/historico_routes.py
-══════════════════════════════════════════════════════
-Endpoints do módulo Histórico & MTTR
-
-  GET  /dashboard/historico           → página HTML
-  GET  /api/historico/incidentes      → tabela de incidentes (JSON)
-  GET  /api/historico/mttr            → MTTR médio + uptime por servidor (JSON)
-  GET  /api/historico/logs            → últimas entradas de SystemLog (JSON)
-  GET  /api/historico/exportar/csv    → download CSV dos incidentes
-══════════════════════════════════════════════════════
-"""
-
 import csv
 import io
 import logging
@@ -59,12 +46,7 @@ def pagina_historico():
 # ── API: Incidentes ──────────────────────────────────────────────
 @historico_bp.route("/api/historico/incidentes")
 def get_incidentes():
-    """
-    Parâmetros opcionais:
-      dias=30          → janela de tempo (padrão: 30 dias)
-      servidor_id=1    → filtrar por servidor
-      estado=aberto    → filtrar por estado (aberto / resolvido)
-    """
+
     try:
         dias        = request.args.get("dias", 30, type=int)
         servidor_id = request.args.get("servidor_id", type=int)
@@ -91,10 +73,7 @@ def get_incidentes():
 # ── API: MTTR & Uptime ───────────────────────────────────────────
 @historico_bp.route("/api/historico/mttr")
 def get_mttr():
-    """
-    Devolve MTTR médio global e por servidor, e uptime estimado.
-    Parâmetro opcional: dias=30
-    """
+
     try:
         dias   = request.args.get("dias", 30, type=int)
         limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=dias)
@@ -184,7 +163,7 @@ def get_logs():
         log.error(f"Erro em /api/historico/logs: {e}")
         return jsonify({"erro": str(e)}), 500
 
-
+'''
 # ── API: Exportar CSV ────────────────────────────────────────────
 @historico_bp.route("/api/historico/exportar/csv")
 def exportar_csv():
@@ -229,7 +208,7 @@ def exportar_csv():
 
         filename = f"incidentes_ippls_{datetime.now().strftime('%Y%m%d')}.csv"
         return Response(
-            "\ufeff" + output.getvalue(),   # BOM UTF-8 para Excel reconhecer acentos
+          "\ufeff" + output.getvalue(),   # BOM UTF-8 para Excel reconhecer acentos
             mimetype="text/csv; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'}
         )
@@ -237,3 +216,4 @@ def exportar_csv():
     except Exception as e:
         log.error(f"Erro ao exportar CSV: {e}")
         return jsonify({"erro": str(e)}), 500
+'''
