@@ -33,7 +33,7 @@ log = logging.getLogger(__name__)
 
 
 # ─────────────────────────────────────────────
-#  App + Configuração
+#  Configuração
 # ─────────────────────────────────────────────
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"]        = "sqlite:///monitoramento.db"
@@ -69,7 +69,7 @@ with app.app_context():
 def dashboard():
     return render_template("dashboard.html")
 
-@app.route("/dashboard/configuracoes")
+@app.route("/configuracoes")
 def configuracoes():
     return render_template("configuracoes.html")
 
@@ -164,7 +164,7 @@ def _job_agente_silencioso():
 def _job_predictor():
     """Calcula previsões de degradação a cada INTERVALO_MIN minutos."""
     calcular_previsoes(app)
-
+      
 
 # ─────────────────────────────────────────────
 #  Scheduler (APScheduler — background)
@@ -189,7 +189,6 @@ def iniciar_scheduler():
         replace_existing = True,
         misfire_grace_time = 60,
     )
-
     scheduler.add_job(
         func            = lambda: calcular_saude_hardware(app),
         trigger         = "interval",
@@ -212,7 +211,7 @@ def iniciar_scheduler():
 START_TIME = time.time()
 
 if __name__ == "__main__":
-    # Evita duplo arranque do scheduler no modo debug (Werkzeug reloader)
+    
     if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
         iniciar_scheduler()
 
