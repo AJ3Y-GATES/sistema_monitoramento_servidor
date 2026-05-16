@@ -1,16 +1,55 @@
 import re
 from flask import Blueprint, request, jsonify, render_template
+from marshmallow import fields, validate, validates, ValidationError, Schema, EXCLUDE
 from models.models import db, Tecnico
 
 tech_bp = Blueprint("tech", __name__)
 
-# ── Validacao ────────────────────────────────────────────────────
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
+# Constantes
 NOME_MIN  = 3
 NOME_MAX  = 100
 SENHA_MIN = 6
 
+# Validacao de email
+_EMAIL_RE = re.compile(r"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+\.[a-zA-Z]{2,6}$")
 
+# Apenas dominios autorizados -- edita esta lista conforme necessario
+_DOMINIOS_PERMITIDOS = {
+    "ippls.ao",
+    "gmail.com",
+}
+
+# Schema interno (nao exportado)
+_NOME_RE = re.compile(r"^[\w\s'\-]+$", re.UNICODE)
+
+class _TecnicoSchema(Schema):
+    class Meta:
+        unknown = EXCLUDE
+
+    nome  = fields.Str(validate=[
+        validate.Length(min=NOME_MIN, max=NOME_MAX,
+                        error=f"Nome deve ter entre {NOME_MIN} e {NOME_MAX} caracteres."),
+        validate.Regexp(_NOME_RE,
+                        error="Nome deve conter apenas letras, hifens ou apostrofos."),
+    ])
+    email = fields.Str()
+    senha = fields.Str(validate=validate.Length(
+        min=SENHA_MIN, error=f"Senha deve ter pelo menos {SENHA_MIN} caracteres."))
+    nivel = fields.Str(validate=validate.OneOf(
+        ["tecnico", "admin"], error="Nivel invalido. Use 'tecnico' ou 'admin'."))
+
+    @validates("email")
+    def validar_email(self, value, **kwargs):
+        if not _EMAIL_RE.match(value):
+            raise ValidationError("Email invalido.")
+        dominio = value.split("@")[1].lower()
+        if dominio not in _DOMINIOS_PERMITIDOS:
+            raise ValidationError(f"Dominio nao autorizado (@{dominio}).")
+
+_schema = _TecnicoSchema()
+
+
+# Validacao
 def _validar_tecnico(data, novo=True):
     """
     Valida campos de criacao ou edicao de tecnico.
@@ -18,41 +57,40 @@ def _validar_tecnico(data, novo=True):
     """
     erros = []
 
-    nome  = (data.get("nome") or "").strip()
-    email = (data.get("email") or "").strip()
-    senha = data.get("senha") or ""
-    nivel = data.get("nivel") or ""
+    campos = {}
+    if novo or data.get("nome"):
+        campos["nome"]  = data.get("nome") or ""
+    if novo or data.get("email"):
+        campos["email"] = data.get("email") or ""
+    if novo or data.get("senha"):
+        campos["senha"] = data.get("senha") or ""
+    if data.get("nivel"):
+        campos["nivel"] = data.get("nivel")
 
-    if novo or nome:
-        if len(nome) < NOME_MIN:
-            erros.append(f"Nome deve ter pelo menos {NOME_MIN} caracteres.")
-        if len(nome) > NOME_MAX:
-            erros.append(f"Nome demasiado longo (max {NOME_MAX} caracteres).")
-        if not nome.replace(" ", "").isalpha():
-            erros.append("Nome deve conter apenas letras.")
+    try:
+        _schema.load(campos)
+    except ValidationError as err:
+        for msgs in err.messages.values():
+            erros.extend(msgs if isinstance(msgs, list) else [msgs])
 
-    if novo or email:
-        if not EMAIL_RE.match(email):
-            erros.append("Email invalido.")
-
-    if novo and len(senha) < SENHA_MIN:
-        erros.append(f"Senha deve ter pelo menos {SENHA_MIN} caracteres.")
-    if not novo and senha and len(senha) < SENHA_MIN:
-        erros.append(f"Nova senha deve ter pelo menos {SENHA_MIN} caracteres.")
-
-    if nivel and nivel not in ("tecnico", "admin"):
-        erros.append("Nivel invalido. Use \'tecnico\' ou \'admin\'.")
+    if novo:
+        if not (data.get("nome") or "").strip():
+            erros.append("Nome e obrigatorio.")
+        if not (data.get("email") or "").strip():
+            erros.append("Email e obrigatorio.")
+        if not (data.get("senha") or ""):
+            erros.append("Senha e obrigatoria.")
 
     return erros
 
 
-# ── Pagina HTML ──────────────────────────────────────────────────
+# Pagina HTML
 @tech_bp.route("/dashboard/tecnico")
 def tecnico():
     return render_template("gestao.html")
 
 
-# ── Criar ────────────────────────────────────────────────────────
+# Criar
 @tech_bp.route("/tecnico/", methods=["POST"])
 def create_tecnico():
     data = request.json or {}
@@ -61,7 +99,7 @@ def create_tecnico():
     if erros:
         return jsonify({"erro": " | ".join(erros)}), 400
 
-    email = data["email"].strip()
+    email = data["email"].strip().lower()
     if Tecnico.query.filter_by(email=email).first():
         return jsonify({"erro": "Email ja cadastrado."}), 400
 
@@ -71,12 +109,18 @@ def create_tecnico():
         nivel = data.get("nivel", "tecnico"),
     )
     t.set_password(data["senha"])
-    db.session.add(t)
-    db.session.commit()
+
+    try:
+        db.session.add(t)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"erro": "Erro ao guardar no banco de dados."}), 500
+
     return jsonify({"msg": "Tecnico criado com sucesso.", "id": t.id}), 201
 
 
-# ── Listar ───────────────────────────────────────────────────────
+# Listar
 @tech_bp.route("/tecnico/", methods=["GET"])
 def listar_tecnicos():
     tecnicos = Tecnico.query.all()
@@ -86,7 +130,7 @@ def listar_tecnicos():
     ])
 
 
-# ── Actualizar ───────────────────────────────────────────────────
+# Atualizar
 @tech_bp.route("/tecnico/<int:tid>", methods=["PUT"])
 def update_tecnico(tid):
     t = db.session.get(Tecnico, tid)
@@ -99,8 +143,7 @@ def update_tecnico(tid):
     if erros:
         return jsonify({"erro": " | ".join(erros)}), 400
 
-    # Verifica email duplicado (ignorando o proprio)
-    novo_email = (data.get("email") or "").strip()
+    novo_email = (data.get("email") or "").strip().lower()
     if novo_email and novo_email != t.email:
         if Tecnico.query.filter_by(email=novo_email).first():
             return jsonify({"erro": "Email ja cadastrado por outro tecnico."}), 400
@@ -114,26 +157,37 @@ def update_tecnico(tid):
     if data.get("nivel"):
         t.nivel = data["nivel"]
 
-    db.session.commit()
-    return jsonify({"msg": "Tecnico actualizado com sucesso."})
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"erro": "Erro ao guardar no banco de dados."}), 500
+
+    return jsonify({"msg": "Tecnico atualizado com sucesso."})
 
 
-# ── Eliminar ─────────────────────────────────────────────────────
+# Eliminar
 @tech_bp.route("/tecnico/<int:tid>", methods=["DELETE"])
 def delete_tecnico(tid):
     t = db.session.get(Tecnico, tid)
     if not t:
         return jsonify({"erro": "Tecnico nao encontrado."}), 404
-    db.session.delete(t)
-    db.session.commit()
+
+    try:
+        db.session.delete(t)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"erro": "Nao foi possivel eliminar. Verifique dependencias."}), 500
+
     return jsonify({"msg": "Tecnico eliminado com sucesso."})
 
 
-# ── Login ────────────────────────────────────────────────────────
+# Login
 @tech_bp.route("/login", methods=["POST"])
 def login_tecnico():
     data  = request.json or {}
-    email = (data.get("email") or "").strip()
+    email = (data.get("email") or "").strip().lower()
     senha = data.get("senha") or ""
 
     if not email or not senha:

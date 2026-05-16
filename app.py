@@ -69,7 +69,7 @@ with app.app_context():
 def dashboard():
     return render_template("dashboard.html")
 
-@app.route("/configuracoes")
+@app.route("/dashboard/configuracoes")
 def configuracoes():
     return render_template("configuracoes.html")
 

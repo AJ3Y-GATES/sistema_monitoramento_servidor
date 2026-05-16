@@ -1,16 +1,3 @@
-"""
-routes/reports_routes.py
-════════════════════════════════════════════════════════════════
-Rota do módulo de Relatórios — IPPLS Monitor
-
-Endpoints:
-  GET  /relatorio             → Página HTML do módulo
-  GET  /api/relatorio/dados   → Dados JSON para preencher a página
-  GET  /api/relatorio/pdf     → Gera e descarrega o PDF
-  GET  /api/relatorio/pdf?inline=1 → Abre PDF no browser (para impressão)
-════════════════════════════════════════════════════════════════
-"""
-
 from flask import Blueprint, render_template, jsonify, request, Response, current_app
 import time
 from datetime import datetime

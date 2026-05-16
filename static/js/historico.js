@@ -146,10 +146,137 @@
     // ─────────────────────────────────────────────
     //  Exportar CSV
     // ─────────────────────────────────────────────
-/*   function exportarCSV() {
+    function exportarCSV() {
         const dias = document.getElementById("f-dias").value;
         window.location.href = `/api/historico/exportar/csv?dias=${dias}`;
-    }*/
+    }
+
+
+// ─────────────────────────────────────────────
+//  Rotinas de Manutencao Preventiva
+// ─────────────────────────────────────────────
+const MANUT_ICONES = {
+    cpu:              "ph-cpu",
+    ram:              "ph-memory",
+    disco:            "ph-database",
+    hardware_disco:   "ph-hard-drive",
+    hardware_ram:     "ph-circuit-board",
+    hardware_cpu:     "ph-thermometer",
+    hardware_events:  "ph-warning",
+    degradacao_cpu:   "ph-cpu",
+    degradacao_ram:   "ph-memory",
+    degradacao_disco: "ph-database",
+};
+
+const MANUT_ESTADO_COR = {
+    pendente:  { cor: "var(--danger)",  texto: "Pendente",  icone: "ph-clock"        },
+    em_curso:  { cor: "var(--warning)", texto: "Em Curso",  icone: "ph-spinner"      },
+    concluida: { cor: "var(--success)", texto: "Concluída", icone: "ph-check-circle" },
+    cancelada: { cor: "var(--text-muted)", texto: "Cancelada", icone: "ph-x-circle"  },
+};
+
+function fmtPrazo(iso) {
+    if (!iso) return "—";
+    const d    = new Date(iso);
+    const diff = d - Date.now();
+    const h    = Math.floor(diff / 3600000);
+    if (diff < 0)   return `<span style="color:var(--danger)">Expirado ${fmtData(iso)}</span>`;
+    if (h < 1)      return `<span style="color:var(--danger)">Menos de 1h</span>`;
+    if (h < 6)      return `<span style="color:var(--danger)">Em ~${h}h</span>`;
+    if (h < 24)     return `<span style="color:var(--warning)">Em ~${h}h</span>`;
+    return fmtData(iso);
+}
+
+async function carregarManutencoes() {
+    const lista   = document.getElementById("manut-lista");
+    const badge   = document.getElementById("badge-manut");
+    const estado  = document.getElementById("f-manut-estado")?.value || "";
+    const dias    = document.getElementById("f-dias")?.value || 30;
+
+    if (!lista) return;
+    lista.innerHTML = `<p style="color:var(--text-muted);font-size:14px;text-align:center;padding:20px">A carregar…</p>`;
+
+    try {
+        const resp = await fetch(`/api/historico/manutencoes?estado=${estado}&dias=${dias}`);
+        const data = await resp.json();
+
+        if (!data.length) {
+            lista.innerHTML = `<p style="color:var(--text-muted);font-size:14px;text-align:center;padding:20px">
+                <i class="ph ph-check-circle" style="color:var(--success)"></i> Nenhuma rotina pendente.</p>`;
+            if (badge) badge.style.display = "none";
+            return;
+        }
+
+        // Badge com total pendentes
+        const pendentes = data.filter(m => m.estado === "pendente" || m.estado === "em_curso").length;
+        if (badge) {
+            badge.textContent   = pendentes;
+            badge.style.display = pendentes > 0 ? "inline" : "none";
+        }
+
+        lista.innerHTML = data.map(m => {
+            const ec    = MANUT_ESTADO_COR[m.estado] || MANUT_ESTADO_COR.pendente;
+            const icone = MANUT_ICONES[m.componente] || "ph-wrench";
+            const prio  = m.prioridade === "alta"
+                ? `<span style="color:var(--danger);font-size:11px;font-weight:700;text-transform:uppercase">● Alta</span>`
+                : `<span style="color:var(--warning);font-size:11px;font-weight:700;text-transform:uppercase">● Média</span>`;
+
+            const acoes = m.estado !== "concluida" && m.estado !== "cancelada" ? `
+                <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+                    ${m.estado === "pendente" ? `<button class="btn-manut" onclick="atualizarManut(${m.id},'em_curso')" style="border-color:var(--warning);color:var(--warning)">
+                        <i class="ph ph-play"></i> Iniciar</button>` : ""}
+                    ${m.estado === "em_curso" ? `<button class="btn-manut" onclick="atualizarManut(${m.id},'concluida')" style="border-color:var(--success);color:var(--success)">
+                        <i class="ph ph-check"></i> Concluir</button>` : ""}
+                    <button class="btn-manut" onclick="atualizarManut(${m.id},'cancelada')" style="border-color:var(--text-muted);color:var(--text-muted)">
+                        <i class="ph ph-x"></i> Cancelar</button>
+                </div>` : "";
+
+            return `
+            <div class="manut-card" id="manut-${m.id}">
+                <div style="display:flex;align-items:flex-start;gap:16px">
+                    <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">
+                        <i class="ph ${icone}" style="color:${ec.cor}"></i>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                            <span style="font-weight:600;font-size:15px">${m.descricao}</span>
+                            ${prio}
+                            <span style="font-size:12px;color:${ec.cor};display:flex;align-items:center;gap:4px;margin-left:auto">
+                                <i class="ph-fill ${ec.icone}"></i> ${ec.texto}
+                            </span>
+                        </div>
+                        <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;line-height:1.5">${m.acao_sugerida}</p>
+                        <div style="display:flex;gap:20px;font-size:12px;color:var(--text-muted);flex-wrap:wrap">
+                            <span><i class="ph ph-clock"></i> Prazo: ${fmtPrazo(m.prazo)}</span>
+                            <span><i class="ph ph-calendar-blank"></i> Criada: ${fmtData(m.criada_em)}</span>
+                            ${m.horas_ate_critico ? `<span><i class="ph ph-warning"></i> Previsão: ~${m.horas_ate_critico}h</span>` : ""}
+                        </div>
+                        ${acoes}
+                    </div>
+                </div>
+            </div>`;
+        }).join("");
+
+    } catch (err) {
+        lista.innerHTML = `<p style="color:var(--danger);padding:20px">Erro ao carregar rotinas.</p>`;
+        console.error(err);
+    }
+}
+
+async function atualizarManut(id, estado) {
+    try {
+        const resp = await fetch(`/api/historico/manutencoes/${id}/estado`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ estado })
+        });
+        if (!resp.ok) throw new Error("Erro ao actualizar");
+        await carregarManutencoes();
+    } catch (err) {
+        console.error(err);
+        alert("Erro ao actualizar rotina.");
+    }
+}
 
     // ─────────────────────────────────────────────
     //  Reload ao mudar filtros
@@ -157,6 +284,7 @@
     function recarregar() {
         carregarMTTR();
         carregarIncidentes();
+        carregarManutencoes();
     }
 
     // ─────────────────────────────────────────────
@@ -164,4 +292,5 @@
     // ─────────────────────────────────────────────
     carregarMTTR();
     carregarIncidentes();
+    carregarManutencoes();
     carregarLogs();

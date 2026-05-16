@@ -61,6 +61,30 @@
             </div>
         </div>
 
+
+        <!-- ── Rotinas de Manutencao Preventiva ── -->
+        <div class="grid-2" style="margin-bottom:24px">
+            <div class="card glass" style="grid-column: 1 / -1">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px">
+                    <h2 style="margin:0; border:none; padding:0">
+                        <i class="ph ph-wrench"></i> Rotinas de Manutenção Preventiva
+                        <span id="badge-manut" style="display:none; background:var(--danger); color:#fff; font-size:12px; padding:3px 10px; border-radius:20px; margin-left:8px; font-weight:600"></span>
+                    </h2>
+                    <div class="filtros">
+                        <select id="f-manut-estado" onchange="carregarManutencoes()">
+                            <option value="">Todas</option>
+                            <option value="pendente" selected>Pendentes</option>
+                            <option value="em_curso">Em curso</option>
+                            <option value="concluida">Concluídas</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="manut-lista">
+                    <p style="color:var(--text-muted); font-size:14px; text-align:center; padding:20px">A carregar rotinas…</p>
+                </div>
+            </div>
+        </div>
+
         <div class="grid-2" style="margin-bottom:24px">
             <!-- ── Tabela Incidentes ── -->
             <div class="card glass" style="grid-column: 1 / -1">

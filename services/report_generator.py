@@ -1,21 +1,3 @@
-f"""
-services/report_generator.py
-═══════════════════════════════════════════════════════════════
-Geração de Relatórios PDF — Instituto Politécnico Privado
-Lucrécio dos Santos (IPPLS)
-
-Gera um relatório técnico completo com:
-  • Capa institucional
-  • Resumo executivo (KPIs)
-  • Estatísticas de CPU, Memória, Disco
-  • Histórico de alertas
-  • Status dos serviços
-  • Análise DHCP
-  • Recomendações técnicas
-  • Rodapé com paginação
-═══════════════════════════════════════════════════════════════
-"""
-
 import io
 import time
 import math

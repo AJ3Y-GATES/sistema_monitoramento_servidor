@@ -6,8 +6,6 @@
     <link rel="stylesheet" href="/static/css/gestao.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <style>
-    </style>
 </head>
 <body>
     <aside class="sidebar">
@@ -54,32 +52,39 @@
                         <label>Nome Completo</label>
                         <div class="input-wrapper">
                             <i class="ph ph-user"></i>
-                            <input type="text" id="f-nome" placeholder="Nome do técnico" required>
+                            <input type="text" id="f-nome" placeholder="Nome do técnico" autocomplete="off">
                         </div>
+                        <span class="field-error" id="err-f-nome"></span>
                     </div>
                     <div class="input-group">
                         <label>E-mail Corporativo</label>
                         <div class="input-wrapper">
                             <i class="ph ph-envelope-simple"></i>
-                            <input type="email" name="email" id="f-email" placeholder="tecnico@ippls.edu" required>
+                            <input type="email" id="f-email" placeholder="tecnico@ippls.edu" autocomplete="off">
                         </div>
+                        <span class="field-error" id="err-f-email"></span>
                     </div>
                     <div class="input-group">
                         <label>Senha</label>
                         <div class="input-wrapper">
                             <i class="ph ph-lock-simple"></i>
-                            <input type="password" id="f-senha" placeholder="Senha de acesso" required>
+                            <input type="password" id="f-senha" placeholder="Mínimo 6 caracteres">
                         </div>
+                        <span class="field-error" id="err-f-senha"></span>
                     </div>
                     <div class="input-group">
                         <label>Nível de Clearance</label>
                         <div class="input-wrapper">
                             <i class="ph ph-fingerprint"></i>
+                            <!-- CORRIGIDO: havia apenas a opção "admin" -->
                             <select id="f-nivel">
+                                <option value="tecnico">Técnico</option>
                                 <option value="admin">Admin (Total)</option>
                             </select>
                         </div>
+                        <span class="field-error" id="err-f-nivel"></span>
                     </div>
+                    <span class="field-error" id="err-f-geral"></span>
                     <button class="btn-submit" id="btn-criar" onclick="criarTecnico()">
                         Provisionar Acesso <i class="ph ph-arrow-right"></i>
                     </button>
@@ -98,15 +103,17 @@
                     <label>Nome Completo</label>
                     <div class="input-wrapper">
                         <i class="ph ph-user"></i>
-                        <input type="text" id="e-nome" placeholder="Nome do técnico">
+                        <input type="text" id="e-nome" placeholder="Nome do técnico" autocomplete="off">
                     </div>
+                    <span class="field-error" id="err-e-nome"></span>
                 </div>
                 <div class="input-group">
                     <label>E-mail Corporativo</label>
                     <div class="input-wrapper">
                         <i class="ph ph-envelope-simple"></i>
-                        <input type="email" id="e-email" placeholder="tecnico@ippls.edu">
+                        <input type="email" id="e-email" placeholder="tecnico@ippls.edu" autocomplete="off">
                     </div>
+                    <span class="field-error" id="err-e-email"></span>
                 </div>
                 <div class="input-group">
                     <label>Nova Senha <span style="color:var(--text-muted);font-size:12px">(deixar vazio para manter)</span></label>
@@ -114,6 +121,7 @@
                         <i class="ph ph-lock-simple"></i>
                         <input type="password" id="e-senha" placeholder="Nova senha (opcional)">
                     </div>
+                    <span class="field-error" id="err-e-senha"></span>
                 </div>
                 <div class="input-group">
                     <label>Nível de Clearance</label>
@@ -125,6 +133,7 @@
                         </select>
                     </div>
                 </div>
+                <span class="field-error" id="err-e-geral"></span>
             </div>
             <div class="modal-footer">
                 <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
@@ -139,5 +148,34 @@
     <div class="toast" id="toast"></div>
 
     <script src="/static/js/gestao.js"></script>
+
+    <script>
+    /**
+     * Exibe erros por campo vindos do novo formato da API:
+     *   { "erros": { "email": ["Email inválido."], "nome": ["..."] } }
+     *
+     * prefix: "f" para o formulário de criação, "e" para o modal de edição.
+     */
+    function mostrarErros(erros, prefix) {
+        const campos = ["nome", "email", "senha", "nivel", "geral"];
+        campos.forEach(campo => {
+            const el = document.getElementById(`err-${prefix}-${campo}`);
+            if (el) el.textContent = "";
+        });
+
+        if (!erros) return;
+
+        Object.entries(erros).forEach(([campo, msgs]) => {
+            const el = document.getElementById(`err-${prefix}-${campo}`);
+            if (el) {
+                el.textContent = Array.isArray(msgs) ? msgs[0] : msgs;
+            }
+        });
+    }
+
+    function limparErros(prefix) {
+        mostrarErros({}, prefix);
+    }
+    </script>
 </body>
 </html>

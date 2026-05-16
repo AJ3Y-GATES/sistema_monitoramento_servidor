@@ -1,6 +1,15 @@
 /* Globals & Sidebar ignorados por brevidade (Use o mesmo de dashboard.css) */
 :root { --bg-base: #0B0E14; --bg-surface: #151A27; --border: #2A344A; --text-main: #F8FAFC; --text-muted: #8B9BB4; --cyan: #00F0FF; --indigo: #6366F1; --success: #10B981; --warning: #F59E0B; --danger: #EF4444; } * { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: 'Outfit', sans-serif; background-color: var(--bg-base); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
-.sidebar { width: 280px; background: rgba(21, 26, 39, 0.7); backdrop-filter: blur(12px); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 30px 0; } .brand { display: flex; align-items: center; padding: 0 30px; margin-bottom: 50px; font-size: 26px; } .brand i { margin-right: 12px; font-size: 32px; color: var(--cyan); } .text-cyan { color: var(--cyan); } .sidebar a { display: flex; align-items: center; padding: 16px 30px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 16px; border-left: 3px solid transparent; } .sidebar a i { margin-right: 15px; font-size: 22px; } .sidebar a:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.02); } .sidebar a.active { color: var(--text-main); background: linear-gradient(90deg, rgba(0, 240, 255, 0.1), transparent); border-left-color: var(--cyan); } .sidebar a.active i { color: var(--cyan); }
+.sidebar { width: 280px; background: rgba(21, 26, 39, 0.7); backdrop-filter: blur(12px); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 30px 0; z-index: 10; }
+.brand { display: flex; align-items: center; padding: 0 30px; margin-bottom: 50px; font-size: 26px; }
+.brand i { margin-right: 12px; font-size: 32px; color: var(--cyan); text-shadow: 0 0 15px rgba(0, 240, 255, 0.6); }
+.sidebar a { display: flex; align-items: center; padding: 16px 30px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 16px; transition: 0.3s; border-left: 3px solid transparent; }
+.sidebar a i { margin-right: 15px; font-size: 22px; }
+.sidebar a:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.02); }
+.sidebar a.active { color: var(--text-main); background: linear-gradient(90deg, rgba(0, 240, 255, 0.1), transparent); border-left-color: var(--cyan); text-shadow: 0 0 10px rgba(0, 240, 255, 0.3); }
+.sidebar a.active i { color: var(--cyan); }
+.badge-pulse { background: var(--danger); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: auto; box-shadow: 0 0 10px var(--danger); animation: pulse 2s infinite; }
+.sidebar-footer { margin-top: auto; padding: 0 30px; color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
 
 .content { flex: 1; padding: 40px; overflow-y: auto; }
 .header-flex { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
@@ -130,3 +139,28 @@ h2 { font-size: 18px; font-weight: 500; margin-bottom: 20px; display: flex; alig
 
         .sidebar-footer { margin-top: auto; padding: 20px 30px; color: var(--text-muted); font-size: 13px; }
         .empty-row td { text-align: center; color: var(--text-muted); padding: 30px; }
+/* ── Rotinas de Manutencao Preventiva ── */
+.manut-card {
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    transition: border-color .3s;
+}
+.manut-card:hover { border-color: rgba(255,255,255,0.1); }
+.btn-manut {
+    background: transparent;
+    border: 1px solid;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: 'Outfit';
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: .3s;
+}
+.btn-manut:hover { opacity: .75; }

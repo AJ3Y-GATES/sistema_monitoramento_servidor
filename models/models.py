@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -67,7 +68,7 @@ class Servico(db.Model):
 class Alerta(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     servidor_id = db.Column(db.Integer, db.ForeignKey('servidor.id'), nullable=False)
-    tipo = db.Column(db.String(120), nullable=False)  # cpu, ram, disco, servico_parado::nome
+    tipo = db.Column(db.String(20), nullable=False)  # cpu, ram, disco
     valor = db.Column(db.Float, nullable=False)
     limite = db.Column(db.Float, nullable=False)
     data_alerta = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
@@ -105,7 +106,7 @@ class Incidente(db.Model):
     observacao = db.Column(db.String(255))
 
 
-class Tecnico(db.Model):
+class Tecnico(UserMixin, db.Model):
     __tablename__ = "tecnico"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -264,4 +265,35 @@ class HardwareSnapshot(db.Model):
     # Event Logs — número de erros de hardware nas últimas 24h
     event_errors_count  = db.Column(db.Integer, default=0)
     event_errors_json   = db.Column(db.Text)   # detalhes dos eventos
+
+
+class ManutencaoPreventiva(db.Model):
+    """
+    Rotinas de manutencao preventiva geradas automaticamente pelo predictor
+    quando um recurso e previsto como critico em menos de 24 horas.
+    """
+    __tablename__ = "manutencao_preventiva"
+
+    id           = db.Column(db.Integer, primary_key=True)
+    servidor_id  = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False, index=True)
+
+    # cpu | ram | disco | hardware_disco | hardware_ram | hardware_cpu
+    componente   = db.Column(db.String(50),  nullable=False)
+    descricao    = db.Column(db.String(500), nullable=False)
+    acao_sugerida = db.Column(db.String(500))
+
+    # alta | media | baixa
+    prioridade   = db.Column(db.String(20), default="alta", index=True)
+
+    # pendente | em_curso | concluida | cancelada
+    estado       = db.Column(db.String(20), default="pendente", index=True)
+
+    horas_ate_critico = db.Column(db.Float)   # quando foi criada, quantas horas restavam
+    valor_previsto    = db.Column(db.Float)   # valor do recurso quando criada a rotina
+
+    criada_em    = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    prazo        = db.Column(db.DateTime)     # sugerido com base em horas_ate_critico
+    concluida_em = db.Column(db.DateTime)
+
+    observacao   = db.Column(db.String(500))
 
