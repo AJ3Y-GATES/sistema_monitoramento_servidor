@@ -156,16 +156,18 @@
 //  Rotinas de Manutencao Preventiva
 // ─────────────────────────────────────────────
 const MANUT_ICONES = {
-    cpu:              "ph-cpu",
-    ram:              "ph-memory",
-    disco:            "ph-database",
-    hardware_disco:   "ph-hard-drive",
-    hardware_ram:     "ph-circuit-board",
-    hardware_cpu:     "ph-thermometer",
-    hardware_events:  "ph-warning",
-    degradacao_cpu:   "ph-cpu",
-    degradacao_ram:   "ph-memory",
-    degradacao_disco: "ph-database",
+    cpu:              "bi bi-cpu-fill",
+    ram:              "bi bi-memory",
+    disco:            "bi bi-database-fill",
+
+    hardware_disco:   "bi bi-database-fill",
+    hardware_ram:     "bi bi-memory",
+    hardware_cpu:     "bi bi-thermometer-half",
+    hardware_events:  "bi bi-exclamation-triangle-fill",
+
+    degradacao_cpu:   "bi bi-cpu-fill",
+    degradacao_ram:   "bi bi-memory",
+    degradacao_disco: "bi bi-database-fill",
 };
 
 const MANUT_ESTADO_COR = {

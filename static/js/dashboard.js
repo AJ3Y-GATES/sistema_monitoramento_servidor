@@ -14,10 +14,10 @@ const TEXTOS = { normal: "Normal",    aviso: "Atenção",      critico: "Crític
 
 // Mapeamento estado do serviço → classe CSS, texto e ícone (segue padrão lista-servicos)
 const SERVICO_ESTADO = {
-  running:        { cor: "text-cyan",    texto: "A correr",       icone: "ph-check-circle", pulse: false },
-  stopped:        { cor: "text-danger",  texto: "Parado",         icone: "ph-x-circle",     pulse: true  },
-  paused:         { cor: "text-warning", texto: "Pausado",        icone: "ph-pause-circle", pulse: false },
-  nao_encontrado: { cor: "text-warning", texto: "Não encontrado", icone: "ph-question",     pulse: false },
+  running:        { cor: "text-cyan",    texto: "A correr",       icone: "bi bi-check-circle-fill", pulse: false },
+  stopped:        { cor: "text-danger",  texto: "Parado",         icone: "bi bi-x-circle-fill",     pulse: true  },
+  paused:         { cor: "text-warning", texto: "Pausado",        icone: "bi bi-pause-circle-fill", pulse: false },
+  nao_encontrado: { cor: "text-warning", texto: "Não encontrado", icone: "bi bi-question-circle-fill",     pulse: false },
 };
 
 
@@ -64,16 +64,33 @@ function atualizarStatusGeral(m) {
 
   const estados = ["cpu", "ram", "disco"].map(t => getEstado(m[t], LIMITES[t]));
 
-  if (estados.includes("critico")) {
-    statusEl.className = "system-status danger";
-    statusEl.innerHTML = `<i class="ph-fill ph-warning-circle"></i> Atenção Crítica`;
-  } else if (estados.includes("aviso")) {
-    statusEl.className = "system-status warning";
-    statusEl.innerHTML = `<i class="ph-fill ph-warning"></i> Atenção`;
-  } else {
-    statusEl.className = "system-status ok";
-    statusEl.innerHTML = `<i class="ph-fill ph-check-circle"></i> Sistema Online`;
-  }
+if (estados.includes("critico")) {
+
+  statusEl.className = "system-status danger";
+
+  statusEl.innerHTML = `
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    Atenção Crítica
+  `;
+
+} else if (estados.includes("aviso")) {
+
+  statusEl.className = "system-status warning";
+
+  statusEl.innerHTML = `
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    Atenção
+  `;
+
+} else {
+
+  statusEl.className = "system-status ok";
+
+  statusEl.innerHTML = `
+    <i class="bi bi-check-circle-fill"></i>
+    Sistema Online
+  `;
+}
 }
 
 // ─────────────────────────────────────────────
@@ -148,16 +165,15 @@ function atualizarTemperatura(temperaturas) {
 //  Tendências & Previsões
 // ─────────────────────────────────────────────
 const FORECAST_ICONES = {
-  cpu:              "ph-cpu",
-  ram:              "ph-memory",
-  disco:            "ph-database",
-  servico:          "ph-gear",
-  hardware_disco:   "ph-hard-drive",
-  hardware_ram:     "ph-circuit-board",
-  hardware_cpu:     "ph-cpu",
-  hardware_events:  "ph-warning",
+  cpu:             "bi bi-cpu-fill",
+  ram:             "bi bi-memory",
+  disco:           "bi bi-database-fill",
+  servico:         "bi bi-gear-fill",
+  hardware_disco:  "bi bi-hdd-rack-fill",
+  hardware_ram:    "bi bi-memory",
+  hardware_cpu:    "bi bi-cpu-fill",
+  hardware_events: "bi bi-exclamation-triangle-fill",
 };
-
 const FORECAST_CORES = {
   normal:  "text-cyan",
   aviso:   "text-warning",
@@ -166,10 +182,17 @@ const FORECAST_CORES = {
 
 function slopeIcone(slope) {
   if (!slope && slope !== 0) return "";
-  if (slope >  1.0) return ' <i class="ph ph-trend-up text-danger" title="Crescimento rápido"></i>';
-  if (slope >  0.1) return ' <i class="ph ph-trend-up text-warning" title="Em crescimento"></i>';
-  if (slope < -0.1) return ' <i class="ph ph-trend-down text-cyan" title="A diminuir"></i>';
-  return ' <i class="ph ph-minus text-muted" title="Estável"></i>';
+
+  if (slope > 1.0)
+    return ' <i class="bi bi-graph-up-arrow text-danger" title="Crescimento rápido"></i>';
+
+  if (slope > 0.1)
+    return ' <i class="bi bi-graph-up text-warning" title="Em crescimento"></i>';
+
+  if (slope < -0.1)
+    return ' <i class="bi bi-graph-down text-cyan" title="A diminuir"></i>';
+
+  return ' <i class="bi bi-dash-lg text-muted" title="Estável"></i>';
 }
 
 async function buscarPrevisoes() {
@@ -179,10 +202,18 @@ async function buscarPrevisoes() {
   try {
     const resp = await fetch("/metrics/forecast");
 
-    if (resp.status === 204) {
-      container.innerHTML = `<li><i class="ph ph-hourglass text-muted"></i> <div><strong>A aguardar dados</strong><span>O predictor corre a cada 5 minutos</span></div></li>`;
-      return;
-    }
+if (resp.status === 204) {
+  container.innerHTML = `
+    <li>
+      <i class="bi bi-hourglass-split text-muted"></i>
+      <div>
+        <strong>A aguardar dados</strong>
+        <span>O predictor corre a cada 5 minutos</span>
+      </div>
+    </li>
+  `;
+  return;
+}
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
     const dados = await resp.json();

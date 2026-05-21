@@ -6,11 +6,11 @@ let   filtroActivo    = "todos";
 
 // ── Ícones e classes por tipo de alerta ──────
 const TIPO_CONFIG = {
-  cpu:            { icon: "ph-cpu",              classe: "alert-critical", label: "CPU Alta"       },
-  ram:            { icon: "ph-memory",           classe: "alert-warning",  label: "RAM Alta"       },
-  disco:          { icon: "ph-database",         classe: "alert-warning",  label: "Disco Cheio"    },
-  servico_parado: { icon: "ph-warning-octagon",  classe: "alert-critical", label: "Serviço Parado" },
-  default:        { icon: "ph-info",             classe: "alert-info",     label: "Info"           },
+  cpu:            { icon: "bi bi-cpu-fill",              classe: "alert-critical", label: "CPU Alta"       },
+  ram:            { icon: "bi bi-memory",           classe: "alert-warning",  label: "RAM Alta"       },
+  disco:          { icon: "bi bi-database-fill",         classe: "alert-warning",  label: "Disco Cheio"    },
+  servico_parado: { icon: "bi bi-exclamation-octagon-fill",  classe: "alert-critical", label: "Serviço Parado" },
+  default:        { icon:  "bi bi-info-circle-fill",             classe: "alert-info",     label: "Info"           },
 };
 
 function getTipoConfig(tipo) {

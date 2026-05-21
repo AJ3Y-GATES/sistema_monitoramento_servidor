@@ -28,7 +28,7 @@
             if (!tecnicos.length) {
                 lista.innerHTML = `
                     <div class="empty-state">
-                        <i class="ph ph-users-three"></i>
+                        <i class="bi bi-people"></i>
                         Nenhum operador registado ainda.
                     </div>`;
                 return;
@@ -37,7 +37,7 @@
             lista.innerHTML = tecnicos.map(t => `
                 <div class="user-card" id="user-${t.id}">
                     <div class="avatar ${avatarCor(t.nivel)}">
-                        <i class="ph-fill ph-user${t.nivel === "admin" ? "-circle" : ""}"></i>
+                        <i class="bi bi-person-fill${t.nivel === "admin" ? "" : ""}"></i>
                     </div>
                     <div class="user-info">
                         <strong>${t.nome}</strong>
@@ -45,17 +45,17 @@
                     </div>
                     <div class="actions">
                         <button class="icon-btn edit" title="Editar" onclick="abrirEdicao(${t.id}, '${t.nome}', '${t.email}', '${t.nivel}')">
-                            <i class="ph ph-pencil-simple"></i>
+                            <i class="bi bi-pencil"></i>
                         </button>
                         <button class="icon-btn del" title="Eliminar" onclick="eliminarTecnico(${t.id})">
-                            <i class="ph ph-trash"></i>
+                            <i class="bi bi-trash"></i>
                         </button>
                     </div>
                 </div>`).join("");
         } catch {
             lista.innerHTML = `
                 <div class="empty-state">
-                    <i class="ph ph-warning"></i>
+                    <i class="bi bi-exclamation-triangle"></i>
                     Erro ao carregar operadores.
                 </div>`;
         }
@@ -98,7 +98,7 @@
             toast("Erro de ligação ao servidor.", "err");
         } finally {
             btn.disabled = false;
-            btn.innerHTML = `Provisionar Acesso <i class="ph ph-arrow-right"></i>`;
+            btn.innerHTML = `Provisionar Acesso <i class="bi bi-arrow-right-circle-fill"></i>`;
         }
     }
 

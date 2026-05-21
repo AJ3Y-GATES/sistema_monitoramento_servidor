@@ -5,24 +5,45 @@
     <title>IPPLS Server - Dashboard</title>
     <link rel="stylesheet" href="/static/css/dashboard.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link rel="stylesheet" href="/static/icons/bootstrap-icons.css">
 </head>
 <body>
-    <aside class="sidebar">
+     <aside class="sidebar">
+
         <div class="brand">
-            <i class="ph-fill ph-hard-drives glow-cyan"></i>
+            <i class="bi bi-hdd-rack-fill glow-cyan"></i>
             <h2>IPPLS <span class="text-cyan">Server</span></h2>
         </div>
+
         <nav>
-            <a href="/" class="active"><i class="ph ph-squares-four"></i> Dashboard</a>
-            <a href="/dashboard/alerts"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse"></span></a>
-            <a href="/dashboard/historico"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
-            <a href="/dashboard/tecnico"><i class="ph ph-users-three"></i> Gestão Técnica</a>
-            <a href="/dashboard/configuracoes"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+            <a href="/" class="active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Dashboard
+            </a>
+
+            <a href="/dashboard/alerts" >
+                <i class="bi bi-bell-fill"></i>
+                Alertas
+                <span class="badge-pulse"></span>
+            </a>
+
+            <a href="/dashboard/historico">
+                <i class="bi bi-clock-history"></i>
+                Histórico & MTTR
+            </a>
+
+            <a href="/dashboard/tecnico">
+                <i class="bi bi-people-fill"></i>
+                Gestão Técnica
+            </a>
+
+            <a href="/dashboard/configuracoes">
+                <i class="bi bi-gear-fill"></i>
+                Configurações
+            </a>
         </nav>
-        <div class="sidebar-footer">
-            <p><i class="ph ph-map-pin"></i> Datacenter AO . 2026</p>
-        </div>
+
     </aside>
     
     <main class="content">
@@ -31,52 +52,53 @@
                 <h1>Visão Global do Servidor</h1>
                 <p class="subtitle">Monitoramento em tempo real da infraestrutura IPPLS</p>
             </div>
-            <div class="system-status ok"><i class="ph-fill ph-check-circle"></i> Sistema Online</div>
+            <div class="system-status ok"><i class="bi bi-check-circle-fill"></i> Sistema Online</div>
         </header>
         
-        <!-- Tooltip de detalhes -->
         <div id="metric-tooltip" class="metric-tooltip glass" style="display:none"></div>
 
         <div class="grid-saude">
             <div class="card glass" data-metric="cpu">
-                <div class="card-top"><i class="ph ph-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
+                <div class="card-top"><i class="bi bi-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
                 <h3>Processamento (CPU)</h3>
                 <div class="metric-value text-cyan" id="card-cpu">-<span>%</span></div>
             </div>
             <div class="card glass" data-metric="ram">
-                <div class="card-top"><i class="ph ph-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
+                <div class="card-top"><i class="bi bi-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
                 <h3>Memória (RAM)</h3>
                 <div class="metric-value text-warning" id="card-ram">-<span>%</span></div>
             </div>
             <div class="card glass glow-danger-box" data-metric="disco">
-                <div class="card-top"><i class="ph ph-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
+                <div class="card-top"><i class="bi bi-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
                 <h3>Armazenamento</h3>
                 <div class="metric-value text-danger" id="card-disco">-<span>%</span></div>
             </div>
             <div class="card glass">
-                <div class="card-top"><i class="ph ph-thermometer text-success"></i> <span class="status-text text-success" id="card-temp-status">Estável</span></div>
+                <div class="card-top"><i class="bi bi-thermometer-half text-success"></i> <span class="status-text text-success" id="card-temp-status">Estável</span></div>
                 <h3>Temperatura</h3>
                 <div class="metric-value text-success" id="card-temperatura">-<span>°C</span></div>
             </div>
         </div>
         <div class="grid-2">
             <div class="card glass">
-                <h2><i class="ph ph-activity"></i> Serviços Windows</h2>
+                <h2><i class="bi bi-activity"></i> Serviços Windows</h2>
                 <ul class="lista-servicos" id="services-container">
-                    <li><i class="ph ph-spinner text-muted"></i> <div><strong>A carregar…</strong><span>Aguardando dados do agente</span></div></li>
+                    <li><i class="bi bi-arrow-repeat text-muted spin"></i> <div><strong>A carregar…</strong><span>Aguardando dados do agente</span></div></li>
                 </ul>
             </div>
 
             <div class="card glass">
-                <h2><i class="ph ph-trend-up"></i> Tendências & Previsões</h2>
+                <h2><i class="bi bi-graph-up-arrow"></i> Tendências & Previsões</h2>
                 <ul class="lista-servicos" id="forecast-container">
-                    <li><i class="ph ph-spinner text-muted"></i> <div><strong>A calcular…</strong><span>Aguardando dados do predictor</span></div></li>
+                    <li><i class="bi bi-arrow-repeat text-muted spin"></i> <div><strong>A calcular…</strong><span>Aguardando dados do predictor</span></div></li>
                 </ul>
             </div>
         </div>
     </main>
 
+
   <script src="/static/js/dashboard.js"></script>
+
 
 </body>
 </html>

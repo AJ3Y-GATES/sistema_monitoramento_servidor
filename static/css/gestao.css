@@ -7,7 +7,7 @@ header { margin-bottom: 40px; } h1 { font-size: 32px; font-weight: 600; margin-b
 .glass { background: rgba(21, 26, 39, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 16px; padding: 30px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
 h2 { font-size: 18px; font-weight: 500; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
-
+.badge-pulse { background: var(--danger); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: auto; box-shadow: 0 0 10px var(--danger); animation: pulse 2s infinite; }
 .team-list { display: flex; flex-direction: column; gap: 15px; }
 .user-card { display: flex; align-items: center; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid transparent; transition: 0.3s; }
 .user-card:hover { border-color: rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.05); }

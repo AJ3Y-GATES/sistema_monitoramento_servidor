@@ -5,25 +5,45 @@
     <title>IPPLS Server - Histórico</title>
     <link rel="stylesheet" href="/static/css/historico.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="../static/icons/bootstrap-icons.css">
   
 </head>
 <body>
-    <aside class="sidebar">
+     <aside class="sidebar">
+
         <div class="brand">
-            <i class="ph-fill ph-hard-drives glow-cyan"></i>
+            <i class="bi bi-hdd-rack-fill glow-cyan"></i>
             <h2>IPPLS <span class="text-cyan">Server</span></h2>
         </div>
+
         <nav>
-            <a href="/"><i class="ph ph-squares-four"></i> Dashboard</a>
-            <a href="/dashboard/alerts"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse"></span></a>
-            <a href="/dashboard/historico" class="active"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
-            <a href="/dashboard/tecnico"><i class="ph ph-users-three"></i> Gestão Técnica</a>
-            <a href="/dashboard/configuracoes"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+            <a href="/">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Dashboard
+            </a>
+
+            <a href="/dashboard/alerts" >
+                <i class="bi bi-bell-fill"></i>
+                Alertas
+                <span class="badge-pulse"></span>
+            </a>
+
+            <a href="/dashboard/historico" class="active">
+                <i class="bi bi-clock-history"></i>
+                Histórico & MTTR
+            </a>
+
+            <a href="/dashboard/tecnico">
+                <i class="bi bi-people-fill"></i>
+                Gestão Técnica
+            </a>
+
+            <a href="/dashboard/configuracoes">
+                <i class="bi bi-gear-fill"></i>
+                Configurações
+            </a>
         </nav>
-        <div class="sidebar-footer">
-            <p><i class="ph ph-map-pin"></i> Datacenter AO · 2026</p>
-        </div>
+
     </aside>
 
     <main class="content">
@@ -37,29 +57,39 @@
                     <i class="ph ph-microsoft-excel-logo"></i> Exportar Excel
                 </button>-->
                 <button class="btn-export pdf" onclick="window.open('/api/relatorio/pdf', '_blank')">
-                    <i class="ph ph-file-pdf"></i> Relatório PDF
+                    <i class="bi bi-file-pdf"></i> Relatório PDF
                 </button>
             </div>
         </header>
 
         <!-- ── Cards MTTR ── -->
-        <div class="metrics-grid">
-            <div class="card glass">
-                <div class="icon-wrap cyan"><i class="ph ph-chart-line-up"></i></div>
-                <h3>Uptime (30 dias)</h3>
-                <p class="val text-cyan loading" id="card-uptime">…</p>
-            </div>
-            <div class="card glass">
-                <div class="icon-wrap indigo"><i class="ph ph-wrench"></i></div>
-                <h3>MTTR Global</h3>
-                <p class="val text-main loading" id="card-mttr">…</p>
-            </div>
-            <div class="card glass border-danger">
-                <div class="icon-wrap danger"><i class="ph ph-warning-circle"></i></div>
-                <h3>Incidentes (30 dias)</h3>
-                <p class="val text-danger loading" id="card-incidentes">…</p>
-            </div>
+<div class="metrics-grid">
+
+    <div class="card glass">
+        <div class="icon-wrap cyan">
+            <i class="bi bi-graph-up"></i>
         </div>
+        <h3>Uptime (30 dias)</h3>
+        <p class="val text-cyan loading" id="card-uptime">…</p>
+    </div>
+
+    <div class="card glass">
+        <div class="icon-wrap indigo">
+            <i class="bi bi-wrench"></i>
+        </div>
+        <h3>MTTR Global</h3>
+        <p class="val text-main loading" id="card-mttr">…</p>
+    </div>
+
+    <div class="card glass border-danger">
+        <div class="icon-wrap danger">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <h3>Incidentes (30 dias)</h3>
+        <p class="val text-danger loading" id="card-incidentes">…</p>
+    </div>
+
+</div>
 
 
         <!-- ── Rotinas de Manutencao Preventiva ── -->
@@ -67,7 +97,7 @@
             <div class="card glass" style="grid-column: 1 / -1">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px">
                     <h2 style="margin:0; border:none; padding:0">
-                        <i class="ph ph-wrench"></i> Rotinas de Manutenção Preventiva
+                        <i class="bi bi-wrench"></i> Rotinas de Manutenção Preventiva
                         <span id="badge-manut" style="display:none; background:var(--danger); color:#fff; font-size:12px; padding:3px 10px; border-radius:20px; margin-left:8px; font-weight:600"></span>
                     </h2>
                     <div class="filtros">
@@ -89,7 +119,7 @@
             <!-- ── Tabela Incidentes ── -->
             <div class="card glass" style="grid-column: 1 / -1">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px">
-                    <h2 style="margin:0; border:none; padding:0"><i class="ph ph-calendar-blank"></i> Registo de Incidentes</h2>
+                    <h2 style="margin:0; border:none; padding:0"><i class="bi bi-calendar-blank"></i> Registo de Incidentes</h2>
                     <div class="filtros">
                         <select id="f-dias" onchange="recarregar()">
                             <option value="7">Últimos 7 dias</option>
@@ -130,7 +160,7 @@
         <div class="grid-2">
             <!-- ── MTTR por Servidor ── -->
             <div class="card glass">
-                <h2><i class="ph ph-gauge"></i> MTTR por Servidor</h2>
+                <h2><i class="bi bi-speedometer2"></i> MTTR por Servidor</h2>
                 <div class="mttr-list" id="mttr-servidores">
                     <p style="color:var(--text-muted); font-size:14px">A calcular…</p>
                 </div>
@@ -154,5 +184,6 @@
     </main>
 
     <script src="/static/js/historico.js"></script>
+    <script src="/static/js/alerts.js"></script>
 </body>
 </html>

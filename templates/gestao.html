@@ -5,24 +5,44 @@
     <title>IPPLS Server - Gestão</title>
     <link rel="stylesheet" href="/static/css/gestao.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="../static/icons/bootstrap-icons.css">
 </head>
 <body>
-    <aside class="sidebar">
+     <aside class="sidebar">
+
         <div class="brand">
-            <i class="ph-fill ph-hard-drives glow-cyan"></i>
+            <i class="bi bi-hdd-rack-fill glow-cyan"></i>
             <h2>IPPLS <span class="text-cyan">Server</span></h2>
         </div>
+
         <nav>
-            <a href="/"><i class="ph ph-squares-four"></i> Dashboard</a>
-            <a href="/dashboard/alerts"><i class="ph ph-bell-ringing"></i> Alertas <span class="badge-pulse"></span></a>
-            <a href="/dashboard/historico"><i class="ph ph-clock-counter-clockwise"></i> Histórico & MTTR</a>
-            <a href="/dashboard/tecnico" class="active"><i class="ph ph-users-three"></i> Gestão Técnica</a>
-            <a href="/dashboard/configuracoes"><i class="ph ph-sliders-horizontal"></i> Configurações</a>
+            <a href="/">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Dashboard
+            </a>
+
+            <a href="/dashboard/alerts" >
+                <i class="bi bi-bell-fill"></i>
+                Alertas
+                <span class="badge-pulse"></span>
+            </a>
+
+            <a href="/dashboard/historico">
+                <i class="bi bi-clock-history"></i>
+                Histórico & MTTR
+            </a>
+
+            <a href="/dashboard/tecnico" class="active">
+                <i class="bi bi-people-fill"></i>
+                Gestão Técnica
+            </a>
+
+            <a href="/dashboard/configuracoes">
+                <i class="bi bi-gear-fill"></i>
+                Configurações
+            </a>
         </nav>
-        <div class="sidebar-footer">
-            <p><i class="ph ph-map-pin"></i> Datacenter AO · 2026</p>
-        </div>
+
     </aside>
 
     <main class="content">
@@ -36,7 +56,7 @@
         <div class="grid-2">
             <!-- ── Lista de Técnicos ── -->
             <div class="card glass">
-                <h2><i class="ph ph-shield-star"></i> Operadores Ativos</h2>
+                <h2><i class="bi bi-shield-check"></i> Operadores Ativos</h2>
                 <div class="team-list" id="team-list">
                     <div class="empty-state">
                         <span class="spinner"></span> A carregar operadores…
@@ -51,7 +71,7 @@
                     <div class="input-group">
                         <label>Nome Completo</label>
                         <div class="input-wrapper">
-                            <i class="ph ph-user"></i>
+                            <i class="bi bi-person-fill"></i>
                             <input type="text" id="f-nome" placeholder="Nome do técnico" autocomplete="off">
                         </div>
                         <span class="field-error" id="err-f-nome"></span>
@@ -59,7 +79,7 @@
                     <div class="input-group">
                         <label>E-mail Corporativo</label>
                         <div class="input-wrapper">
-                            <i class="ph ph-envelope-simple"></i>
+                            <i class="bi bi-envelope-exclamation-fill"></i>
                             <input type="email" id="f-email" placeholder="tecnico@ippls.edu" autocomplete="off">
                         </div>
                         <span class="field-error" id="err-f-email"></span>
@@ -67,7 +87,7 @@
                     <div class="input-group">
                         <label>Senha</label>
                         <div class="input-wrapper">
-                            <i class="ph ph-lock-simple"></i>
+                            <i class="bi bi-key-fill"></i>
                             <input type="password" id="f-senha" placeholder="Mínimo 6 caracteres">
                         </div>
                         <span class="field-error" id="err-f-senha"></span>
@@ -75,10 +95,9 @@
                     <div class="input-group">
                         <label>Nível de Clearance</label>
                         <div class="input-wrapper">
-                            <i class="ph ph-fingerprint"></i>
+                            <i class="bi bi-shield-lock-fill"></i>
                             <!-- CORRIGIDO: havia apenas a opção "admin" -->
-                            <select id="f-nivel">
-                                <option value="tecnico">Técnico</option>
+                            <select id="f-nivel">                                
                                 <option value="admin">Admin (Total)</option>
                             </select>
                         </div>
@@ -86,7 +105,7 @@
                     </div>
                     <span class="field-error" id="err-f-geral"></span>
                     <button class="btn-submit" id="btn-criar" onclick="criarTecnico()">
-                        Provisionar Acesso <i class="ph ph-arrow-right"></i>
+                        Provisionar Acesso <i class="bi bi-arrow-right"></i>
                     </button>
                 </div>
             </div>
@@ -96,13 +115,13 @@
     <!-- ── Modal Editar ── -->
     <div class="modal-overlay" id="modal-editar">
         <div class="modal glass">
-            <h2><i class="ph ph-pencil-simple"></i> Editar Operador</h2>
+            <h2><i class="bi bi-file-earmark-text"></i>Editar Operador</h2>
             <input type="hidden" id="e-id">
             <div class="cyber-form">
                 <div class="input-group">
                     <label>Nome Completo</label>
                     <div class="input-wrapper">
-                        <i class="ph ph-user"></i>
+                        <i class="bi bi-person-fill"></i>
                         <input type="text" id="e-nome" placeholder="Nome do técnico" autocomplete="off">
                     </div>
                     <span class="field-error" id="err-e-nome"></span>
@@ -110,7 +129,7 @@
                 <div class="input-group">
                     <label>E-mail Corporativo</label>
                     <div class="input-wrapper">
-                        <i class="ph ph-envelope-simple"></i>
+                        <i class="bi bi-envelope-arrow-down"></i>
                         <input type="email" id="e-email" placeholder="tecnico@ippls.edu" autocomplete="off">
                     </div>
                     <span class="field-error" id="err-e-email"></span>
@@ -118,7 +137,7 @@
                 <div class="input-group">
                     <label>Nova Senha <span style="color:var(--text-muted);font-size:12px">(deixar vazio para manter)</span></label>
                     <div class="input-wrapper">
-                        <i class="ph ph-lock-simple"></i>
+                         <i class="bi bi-key-fill"></i>
                         <input type="password" id="e-senha" placeholder="Nova senha (opcional)">
                     </div>
                     <span class="field-error" id="err-e-senha"></span>
@@ -126,7 +145,7 @@
                 <div class="input-group">
                     <label>Nível de Clearance</label>
                     <div class="input-wrapper">
-                        <i class="ph ph-fingerprint"></i>
+                        <i class="bi bi-shield-lock-fill"></i>
                         <select id="e-nivel">
                             <option value="tecnico">Técnico</option>
                             <option value="admin">Admin (Total)</option>
@@ -138,7 +157,7 @@
             <div class="modal-footer">
                 <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
                 <button class="btn-submit" style="margin-top:0;padding:12px 24px" onclick="salvarEdicao()">
-                    Guardar <i class="ph ph-check"></i>
+                    Guardar <i class="bi bi-check"></i>
                 </button>
             </div>
         </div>
@@ -177,5 +196,8 @@
         mostrarErros({}, prefix);
     }
     </script>
+
+    <script src="/static/js/alerts.js"></script>
+
 </body>
 </html>
