@@ -69,15 +69,16 @@ def _holt_winters(valores, threshold, intervalo_h):
     if len(valores) < HW_MIN_PONTOS:
         return None
     try:
+        log.info(f"[HW DEBUG] valores={len(valores)} intervalo_h={intervalo_h}")
         from statsmodels.tsa.holtwinters import ExponentialSmoothing
         modelo = ExponentialSmoothing(
             valores,
             trend="add",
             seasonal=None,
             initialization_method="estimated",
-        ).fit(optimized=True, disp=False)
+        ).fit(optimized=True)
 
-        passos_max = int(168 / intervalo_h) if intervalo_h > 0 else 200
+        passos_max = min(int(168 / intervalo_h), 500) if intervalo_h > 0 else 200
         previsao   = modelo.forecast(passos_max)
 
         horas_ate_critico = None
@@ -86,18 +87,54 @@ def _holt_winters(valores, threshold, intervalo_h):
                 horas_ate_critico = round((i + 1) * intervalo_h, 1)
                 break
 
-        slope_hw = float((previsao.iloc[-1] - previsao.iloc[0]) / (len(previsao) * intervalo_h)) if len(previsao) >= 2 and intervalo_h > 0 else 0.0
+        slope_hw = float((previsao[-1] - previsao[0]) / (len(previsao) * intervalo_h)) if len(previsao) >= 2 and intervalo_h > 0 else 0.0
         return {"slope": round(slope_hw, 4), "horas_ate_critico": horas_ate_critico}
     except Exception as e:
-        log.debug(f"Holt-Winters falhou: {e}")
+        log.info(f"[HW ERRO] {e}")
+        return None
+
+#-----------------------
+#   Modelo-3
+#-----------------------
+def _isolation_forest(valores, threshold):
+    if len(valores) < 10:
+        return None
+    try:
+        from sklearn.ensemble import IsolationForest
+        import numpy as np
+
+        X = np.array(valores).reshape(-1, 1)
+        modelo = IsolationForest(contamination=0.1, random_state=42)
+        modelo.fit(X)
+        scores = modelo.decision_function(X)
+
+        # Tendência dos scores de anomalia (negativos = mais anómalo)
+        # Usamos regressão linear sobre os scores para ver se está a piorar
+        tempos = np.arange(len(scores), dtype=float)
+        coef   = np.polyfit(tempos, scores, 1)
+        slope  = float(coef[0])  # negativo = anomalias a aumentar
+
+        # Estima horas_ate_critico com base na tendência actual do valor
+        valor_atual = valores[-1]
+        horas_ate_critico = None
+        if valor_atual < threshold and slope < 0:
+            # Quantos passos até o score médio atingir o limiar de anomalia forte (-0.1)
+            passos = abs((-0.1 - scores[-1]) / slope) if slope != 0 else None
+            if passos and 0 < passos < 8760:
+                intervalo_h = 2.0 / max(len(valores) - 1, 1)  # janela de 2h
+                horas_ate_critico = round(passos * intervalo_h, 1)
+
+        return {"slope": round(-slope, 4), "horas_ate_critico": horas_ate_critico}
+    except Exception as e:
+        log.debug(f"Isolation Forest falhou: {e}")
         return None
 
 
 # ─────────────────────────────────────────────
 #  Consenso — média dos dois modelos
 # ─────────────────────────────────────────────
-def _consenso(rl, hw):
-    resultados = [m for m in [rl, hw] if m is not None]
+def _consenso(rl, hw, if_result=None):
+    resultados = [m for m in [rl, hw, if_result] if m is not None]
     if not resultados:
         return {"slope": 0.0, "horas_ate_critico": None, "modelos_usados": 0}
     slopes = [r["slope"] for r in resultados]
@@ -135,7 +172,15 @@ def _prever_metrica(servidor_id, campo):
 
     rl = _regressao_linear(tempos, valores, threshold)
     hw = _holt_winters(valores, threshold, intervalo_h)
-    c  = _consenso(rl, hw)
+
+    # Isolation Forest — só corre se configurado
+    from models.models import ConfiguracaoSistema
+    cfg_sistema = ConfiguracaoSistema.query.filter_by(servidor_id=servidor_id).first()
+    algoritmo   = cfg_sistema.algoritmo_principal if cfg_sistema else "isolation_forest"
+
+    if_result = _isolation_forest(valores, threshold) if algoritmo == "isolation_forest" else None
+    c = _consenso(rl, hw, if_result)
+    log.info(f"[DEBUG] {campo} — valores={len(valores)} rl={rl is not None} hw={hw is not None} if={if_result is not None}")
 
     slope             = c["slope"]
     horas_ate_critico = c["horas_ate_critico"]
@@ -157,7 +202,15 @@ def _prever_metrica(servidor_id, campo):
         nivel_risco = "normal"
         mensagem    = f"{campo.upper()} estável ({valor_atual}%)"
 
-    label   = "RL+HW" if modelos == 2 else ("RL" if rl else "HW")
+    # substitui a linha do label
+    if if_result:
+        label = "RL+HW+IF" if modelos == 3 else "IF"
+    elif modelos == 2:
+        label = "RL+HW"
+    elif rl:
+        label = "RL"
+    else:
+        label = "HW"
     detalhe = f"{campo} [{label}]"
 
     return {
