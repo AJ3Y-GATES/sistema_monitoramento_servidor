@@ -297,3 +297,23 @@ class ManutencaoPreventiva(db.Model):
 
     observacao   = db.Column(db.String(500))
 
+
+
+class ConfiguracaoSistema(db.Model):
+    __tablename__ = "configuracao_sistema"
+
+    id          = db.Column(db.Integer, primary_key=True)
+    servidor_id = db.Column(db.Integer, db.ForeignKey("servidor.id"), nullable=False)
+
+    # Thresholds de Hardware
+    cpu_overload_pct   = db.Column(db.Float, default=90.0)
+    ram_saturation_pct = db.Column(db.Float, default=85.0)
+    max_thermal_c      = db.Column(db.Float, default=75.0)
+    disco_threshold    = db.Column(db.Float, default=85.0)
+
+    # Motor de Predicao
+    janela_discos_dias  = db.Column(db.Integer, default=15)
+    janela_dhcp_horas   = db.Column(db.Integer, default=48)
+    algoritmo_principal = db.Column(db.String(50), default="isolation_forest")
+
+    atualizado_em = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

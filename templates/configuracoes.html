@@ -60,7 +60,7 @@
                         <span>Aciona interrupção a partir deste valor</span>
                     </div>
                     <div class="number-input">
-                        <input type="number" value="90">
+                        <input id="cpu_threshold" type="number" value="90" min="70" max="100">
                     </div>
                 </div>
                 <div class="setting-item">
@@ -69,60 +69,49 @@
                         <span>Alerta de swap ou esgotamento físico</span>
                     </div>
                     <div class="number-input">
-                        <input type="number" value="85">
+                        <input id="ram_threshold" type="number" value="85" min="70" max="100">
                     </div>
                 </div>
                 <div class="setting-item">
                     <div class="setting-info">
-                        <strong>Max Thermal (°C)</strong>
-                        <span>Limite físico antes do desligamento</span>
+                        <strong>Saturação de Armazenamento</strong>
+                        <span>Limite de Armazanamento pra Limpeza automática</span>
                     </div>
                     <div class="number-input">
-                        <input type="number" value="75">
+                        <input id="disco_threshold" type="number" value="75" min="70" max="100">
                     </div>
                 </div>
-                <button class="btn-action full"><i class="bi bi-floppy"></i> Gravar Thresholds</button>
+                <button class="btn-action full" id="btn-thresholds" onclick="gravarThresholds()">
+                    <i class="bi bi-floppy2"></i> Gravar Thresholds
+                </button>
             </div>
 
             <div class="card glass border-cyan">
                 <h2><i class="bi bi-cpu-fill"></i> Motor de Predição (Machine Learning)</h2>
-                <div class="setting-item">
-                    <div class="setting-info">
-                        <strong>Janela de Discos (Dias)</strong>
-                        <span>Dias de aviso prévio antes de 100%</span>
-                    </div>
-                    <div class="number-input cyan-input">
-                        <input type="number" value="15">
-                    </div>
-                </div>
-                <div class="setting-item">
-                    <div class="setting-info">
-                        <strong>Janela DHCP (Horas)</strong>
-                        <span>Predição de esgotamento de pool IP</span>
-                    </div>
-                    <div class="number-input cyan-input">
-                        <input type="number" value="48">
-                    </div>
-                </div>
+
                 <div class="setting-item">
                     <div class="setting-info">
                         <strong>Algoritmo Principal</strong>
                         <span>Motor de IA para análise de logs</span>
                     </div>
-                    <select class="cyber-select">
-                        <option>Isolation Forest (Anomalias)</option>
-                        <option>Regressão Linear</option>
-                        <option>Média Móvel Exponencial</option>
+                    <select class="cyber-select" id="algoritmo_principal">
+                        <option value="isolation_forest">Isolation Forest (Anomalias)</option>
+                        <option value="regressao_linear">Regressão Linear</option>
+                        <option value="media_movel">Média Móvel Exponencial</option>
                     </select>
                 </div>
-                <button class="btn-action full cyber-btn"><i class="bi bi-arrow-repeat"></i> Recalibrar IA</button>
+                <button class="btn-action full cyber-btn" id="btn-ia" onclick="recalibrarIA()"><i class="bi bi-arrow-repeat"></i> Recalibrar IA</button>
             </div>
         </div>
+
+        
+<div class="erro-msg" id="erro-thresholds"></div>
+<div class="erro-msg" id="erro-ia"></div>
+<div class="toast" id="toast"></div>
     </main>
 
 
-
-
+<script src="/static/js/configuracoes.js"></script>
     <script src="/static/js/alerts.js"></script>
     
 </body>

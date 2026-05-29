@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify
-from models.models import db, Servidor, Metrica, Alerta, HardwareSnapshot, ServicoEstado
+from models.models import db, Servidor, Metrica, Alerta, HardwareSnapshot, ServicoEstado, ConfiguracaoSistema
 from services.log_helper import log_info, log_warning
 import json
 

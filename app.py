@@ -15,6 +15,8 @@ from routes.tech_routes     import tech_bp
 from routes.reports_routes  import bp_relatorio
 from routes.agent_routes    import agent_bp
 from routes.historico_routes import historico_bp
+from routes.config_routes import config_bp
+
 
 from services.incident_engine import verificar_agente_silencioso
 from predictor import calcular_previsoes, INTERVALO_MIN
@@ -50,6 +52,7 @@ app.register_blueprint(tech_bp)
 app.register_blueprint(bp_relatorio)
 app.register_blueprint(agent_bp)
 app.register_blueprint(historico_bp)
+app.register_blueprint(config_bp)
 
 
 # ─────────────────────────────────────────────
