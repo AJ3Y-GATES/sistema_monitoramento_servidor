@@ -23,9 +23,8 @@ from predictor import calcular_previsoes, INTERVALO_MIN
 from hardware_predictor import calcular_saude_hardware, INTERVALO_MIN as HW_INTERVALO_MIN
 
 
-# ─────────────────────────────────────────────
-#  Logging
-# ─────────────────────────────────────────────
+
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -34,18 +33,16 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 
-# ─────────────────────────────────────────────
-#  Configuração
-# ─────────────────────────────────────────────
+
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"]        = "sqlite:///monitoramento.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"]                     = "dev-secret-key-2026"
 
 
-# ─────────────────────────────────────────────
-#  Blueprints
-# ─────────────────────────────────────────────
+
+
+
 app.register_blueprint(metrics_bp)
 app.register_blueprint(alerts_bp)
 app.register_blueprint(tech_bp)
@@ -55,9 +52,7 @@ app.register_blueprint(historico_bp)
 app.register_blueprint(config_bp)
 
 
-# ─────────────────────────────────────────────
-#  Banco de dados
-# ─────────────────────────────────────────────
+
 db.init_app(app)
 
 with app.app_context():
@@ -65,9 +60,7 @@ with app.app_context():
     log.info("Banco de dados inicializado.")
 
 
-# ─────────────────────────────────────────────
-#  Rotas HTML
-# ─────────────────────────────────────────────
+
 @app.route("/")
 def dashboard():
     return render_template("dashboard.html")
@@ -77,9 +70,7 @@ def configuracoes():
     return render_template("configuracoes.html")
 
 
-# ─────────────────────────────────────────────
-#  Inicializar servidor (apenas 1 vez)
-# ─────────────────────────────────────────────
+
 @app.route("/init-server")
 def init_server():
     try:
@@ -103,9 +94,7 @@ def init_server():
         return jsonify({"erro": str(e)}), 500
 
 
-# ─────────────────────────────────────────────
-#  Reset do banco
-# ─────────────────────────────────────────────
+
 @app.route("/reset-database")
 def reset_database():
     try:
@@ -118,9 +107,7 @@ def reset_database():
         return jsonify({"erro": str(e)}), 500
 
 
-# ─────────────────────────────────────────────
-#  Health check
-# ─────────────────────────────────────────────
+
 @app.route("/health")
 def health_check():
     try:
@@ -136,9 +123,7 @@ def health_check():
         return jsonify({"status": "erro", "detalhe": str(e)}), 500
 
 
-# ─────────────────────────────────────────────
-#  Erros globais
-# ─────────────────────────────────────────────
+
 @app.errorhandler(404)
 def nao_encontrado(e):
     return jsonify({"erro": "Rota não encontrada"}), 404
@@ -149,11 +134,9 @@ def erro_interno(e):
     return jsonify({"erro": "Erro interno do servidor"}), 500
 
 
-# ─────────────────────────────────────────────
-#  Jobs agendados
-# ─────────────────────────────────────────────
+
 def _job_agente_silencioso():
-    """Verifica a cada minuto se algum agente deixou de enviar dados."""
+ 
     import routes.agent_routes as _ar
     with app.app_context():
         for sid, dados in list(_ar.agent_cache.items()):
@@ -165,13 +148,11 @@ def _job_agente_silencioso():
 
 
 def _job_predictor():
-    """Calcula previsões de degradação a cada INTERVALO_MIN minutos."""
+  
     calcular_previsoes(app)
       
 
-# ─────────────────────────────────────────────
-#  Scheduler (APScheduler — background)
-# ─────────────────────────────────────────────
+
 def iniciar_scheduler():
     scheduler = BackgroundScheduler(daemon=True)
 
@@ -208,9 +189,7 @@ def iniciar_scheduler():
     atexit.register(scheduler.shutdown)
 
 
-# ─────────────────────────────────────────────
-#  Inicialização
-# ─────────────────────────────────────────────
+
 START_TIME = time.time()
 
 if __name__ == "__main__":

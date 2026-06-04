@@ -2,13 +2,13 @@ from flask import Blueprint, render_template, jsonify, request, Response, curren
 import time
 from datetime import datetime
 
-# Importação do gerador de PDF
+
 try:
     from ..services.report_generator import generate_pdf, ReportDataBuilder
 except ImportError:
     from services.report_generator import generate_pdf, ReportDataBuilder
 
-# Importação da sessão DB (adaptar conforme o seu projecto)
+
 try:
     from ..models.models import db
     _HAS_DB = True
@@ -19,17 +19,17 @@ except ImportError:
 bp_relatorio = Blueprint('relatorio', __name__)
 
 
-# ── Página HTML ──────────────────────────────────────────────────
+
 @bp_relatorio.route('/relatorio')
 def relatorio_page():
-    """Renderiza a página do módulo de relatórios."""
+
     return render_template('relatorio.html')
 
 
-# ── API: Dados JSON ──────────────────────────────────────────────
+
 @bp_relatorio.route('/api/relatorio/dados')
 def relatorio_dados():
-    """Retorna os dados do relatório em JSON para preencher a página."""
+
     days = request.args.get('days', 7, type=int)
     try:
         if _HAS_DB:
@@ -47,17 +47,10 @@ def relatorio_dados():
         return jsonify({'ok': True, 'data': data, 'simulated': True})
 
 
-# ── API: Download / Visualização PDF ────────────────────────────
+
 @bp_relatorio.route('/api/relatorio/pdf')
 def relatorio_pdf():
-    """
-    Gera o PDF do relatório.
 
-    Query params:
-      days=7          → período de análise (padrão: 7 dias)
-      inline=1        → abre no browser (para imprimir)
-      inline=0        → força download (padrão)
-    """
     days   = request.args.get('days', 7, type=int)
     inline = request.args.get('inline', '0') == '1'
 

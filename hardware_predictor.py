@@ -1,20 +1,3 @@
-"""
-hardware_predictor.py — Previsão de Degradação Física do Hardware
-══════════════════════════════════════════════════════════════════
-Analisa saúde física dos componentes com base em dados históricos
-recolhidos pelo agente via WMI e S.M.A.R.T.
-
-Componentes monitorados:
-  1. Disco  — sectores defeituosos, failure_predicted, power_on_hours
-  2. RAM    — erros ECC corrigidos e não corrigidos
-  3. CPU    — throttling térmico persistente
-  4. Eventos — erros de hardware no System Log do Windows
-
-Resultados guardados na tabela Previsao com componente = "hardware_*".
-Chamado pelo APScheduler junto com o predictor.py de saturação de uso.
-══════════════════════════════════════════════════════════════════
-"""
-
 import json
 import logging
 import numpy as np
@@ -25,40 +8,36 @@ from models.models import db, HardwareSnapshot, Previsao
 
 log = logging.getLogger("hardware_predictor")
 
-# ─────────────────────────────────────────────
-#  Configuração
-# ─────────────────────────────────────────────
-INTERVALO_MIN  = 15       # frequência de execução (mais lento que o predictor de uso)
-HISTORICO_H    = 48       # janela de análise (48 horas)
+
+INTERVALO_MIN  = 15       
+HISTORICO_H    = 48       
 
 # Disco — limiares S.M.A.R.T.
-SMART_REALLOCATED_AVISO   = 5     # sectores remapeados → aviso
-SMART_REALLOCATED_CRITICO = 50    # sectores remapeados → crítico
-SMART_PENDING_AVISO       = 1     # sectores pendentes → aviso
-SMART_UNCORRECTABLE_CRITICO = 1   # sectores irrecuperáveis → sempre crítico
-SMART_HOURS_AVISO         = 30000 # horas de uso → aviso (~3.4 anos contínuos)
-SMART_HOURS_CRITICO       = 50000 # horas de uso → crítico (~5.7 anos contínuos)
+SMART_REALLOCATED_AVISO   = 5    
+SMART_REALLOCATED_CRITICO = 50    
+SMART_PENDING_AVISO       = 1     
+SMART_UNCORRECTABLE_CRITICO = 1   
+SMART_HOURS_AVISO         = 30000 
+SMART_HOURS_CRITICO       = 50000 
 
 # CPU — throttling
-CPU_THROTTLE_AVISO   = 15.0   # % abaixo da freq. máxima → aviso
-CPU_THROTTLE_CRITICO = 30.0   # % abaixo da freq. máxima → crítico
-CPU_THROTTLE_AMOSTRAS = 3     # nº de snapshots consecutivos com throttling para confirmar
+CPU_THROTTLE_AVISO   = 15.0   
+CPU_THROTTLE_CRITICO = 30.0   
+CPU_THROTTLE_AMOSTRAS = 3     
 
 # RAM ECC
-ECC_CORRIGIDOS_AVISO   = 10   # erros ECC corrigidos acumulados → aviso
-ECC_CORRIGIDOS_CRITICO = 100  # erros ECC corrigidos acumulados → crítico
+ECC_CORRIGIDOS_AVISO   = 10   
+ECC_CORRIGIDOS_CRITICO = 100  
 
 # Event Logs
-EVENT_AVISO   = 3    # erros de hardware em 24h → aviso
-EVENT_CRITICO = 10   # erros de hardware em 24h → crítico
+EVENT_AVISO   = 3    
+EVENT_CRITICO = 10   
 
 
-# ─────────────────────────────────────────────
-#  Helper — guardar / fechar Previsao
-# ─────────────────────────────────────────────
+
 def _upsert_previsao(servidor_id, componente, detalhe, valor_atual,
                      nivel_risco, mensagem, horas_ate_critico=None, tendencia=None):
-    """Substitui previsão existente do mesmo componente+detalhe ou cria nova."""
+
     existente = Previsao.query.filter_by(
         servidor_id=servidor_id,
         componente=componente,
@@ -86,14 +65,9 @@ def _upsert_previsao(servidor_id, componente, detalhe, valor_atual,
         ))
 
 
-# ─────────────────────────────────────────────
-#  Regressão linear simples (tendência de crescimento)
-# ─────────────────────────────────────────────
+
 def _tendencia(valores: list) -> tuple:
-    """
-    Devolve (slope_por_snapshot, horas_ate_N) onde N é o ponto em que
-    o valor atinge o dobro do último — proxy de degradação acelerada.
-    """
+
     if len(valores) < 3:
         return 0.0, None
     try:
@@ -105,18 +79,8 @@ def _tendencia(valores: list) -> tuple:
         return 0.0, None
 
 
-# ─────────────────────────────────────────────
-#  1. Disco — S.M.A.R.T.
-# ─────────────────────────────────────────────
 def _analisar_disco(servidor_id: int, snapshots: list):
-    """
-    Analisa histórico S.M.A.R.T. por dispositivo.
-    Detecta:
-      - failure_predicted = True
-      - crescimento de reallocated/pending/uncorrectable sectors
-      - power_on_hours elevado
-    """
-    # Agrupa snapshots por dispositivo
+
     por_device = defaultdict(list)
     for snap in snapshots:
         try:
@@ -132,7 +96,6 @@ def _analisar_disco(servidor_id: int, snapshots: list):
         modelo = ultimo.get("modelo", device)
         detalhe = f"disco:{device}"
 
-        # ── failure_predicted directo ─────────────────────────
         if ultimo.get("failure_predicted"):
             _upsert_previsao(
                 servidor_id    = servidor_id,
@@ -145,7 +108,7 @@ def _analisar_disco(servidor_id: int, snapshots: list):
             )
             continue
 
-        # ── Sectores irrecuperáveis ───────────────────────────
+      
         uncorr = ultimo.get("uncorrectable", 0) or 0
         if uncorr >= SMART_UNCORRECTABLE_CRITICO:
             _upsert_previsao(
@@ -159,7 +122,7 @@ def _analisar_disco(servidor_id: int, snapshots: list):
             )
             continue
 
-        # ── Sectores remapeados (tendência) ──────────────────
+
         realloc_hist = [s.get("reallocated_sectors") for s in historico if s.get("reallocated_sectors") is not None]
         realloc_atual = ultimo.get("reallocated_sectors", 0) or 0
         slope, _ = _tendencia(realloc_hist) if len(realloc_hist) >= 3 else (0.0, None)
@@ -177,7 +140,7 @@ def _analisar_disco(servidor_id: int, snapshots: list):
             )
             continue
 
-        # ── Sectores pendentes ────────────────────────────────
+      
         pending = ultimo.get("pending_sectors", 0) or 0
         if pending >= SMART_PENDING_AVISO:
             _upsert_previsao(
@@ -190,7 +153,7 @@ def _analisar_disco(servidor_id: int, snapshots: list):
             )
             continue
 
-        # ── Power-on hours ────────────────────────────────────
+        
         horas = ultimo.get("power_on_hours", 0) or 0
         if horas >= SMART_HOURS_CRITICO:
             _upsert_previsao(
@@ -221,20 +184,18 @@ def _analisar_disco(servidor_id: int, snapshots: list):
             )
 
 
-# ─────────────────────────────────────────────
-#  2. RAM ECC
-# ─────────────────────────────────────────────
+
 def _analisar_ecc(servidor_id: int, snapshots: list):
     ultimo = snapshots[-1]
 
     if not ultimo.ecc_suportado:
-        # Sem ECC — não há nada a analisar
+     
         return
 
     nao_corr = ultimo.ecc_erros_nao_corrigidos or 0
     corr      = ultimo.ecc_erros_corrigidos     or 0
 
-    # Tendência de erros corrigidos ao longo do histórico
+   
     hist_corr = [s.ecc_erros_corrigidos or 0 for s in snapshots]
     slope, _  = _tendencia(hist_corr)
 
@@ -279,9 +240,7 @@ def _analisar_ecc(servidor_id: int, snapshots: list):
         )
 
 
-# ─────────────────────────────────────────────
-#  3. CPU — Throttling térmico
-# ─────────────────────────────────────────────
+
 def _analisar_cpu_throttle(servidor_id: int, snapshots: list):
     throttles = [
         s.cpu_throttling_pct for s in snapshots
@@ -294,7 +253,7 @@ def _analisar_cpu_throttle(servidor_id: int, snapshots: list):
     media      = sum(throttles) / len(throttles)
     slope, _   = _tendencia(throttles)
 
-    # Conta snapshots consecutivos recentes com throttling acima do limiar
+
     consecutivos = 0
     for t in reversed(throttles):
         if t >= CPU_THROTTLE_AVISO:
@@ -333,9 +292,7 @@ def _analisar_cpu_throttle(servidor_id: int, snapshots: list):
         )
 
 
-# ─────────────────────────────────────────────
-#  4. Event Logs — erros de hardware
-# ─────────────────────────────────────────────
+
 def _analisar_events(servidor_id: int, snapshots: list):
     ultimo       = snapshots[-1]
     count        = ultimo.event_errors_count or 0
@@ -346,7 +303,7 @@ def _analisar_events(servidor_id: int, snapshots: list):
     except Exception:
         eventos = []
 
-    # Agrupa por fonte para mensagem mais informativa
+    
     por_fonte = defaultdict(int)
     for ev in eventos:
         por_fonte[ev.get("source", "unknown")] += 1
@@ -381,21 +338,9 @@ def _analisar_events(servidor_id: int, snapshots: list):
         )
 
 
-# ─────────────────────────────────────────────
-#  Entrada principal — chamada pelo scheduler
-# ─────────────────────────────────────────────
-def calcular_saude_hardware(app):
-    """
-    Analisa saúde física do hardware para todos os servidores
-    com snapshots recentes.
 
-    Uso no app.py:
-        from hardware_predictor import calcular_saude_hardware, INTERVALO_MIN as HW_INTERVALO
-        scheduler.add_job(
-            lambda: calcular_saude_hardware(app),
-            "interval", minutes=HW_INTERVALO, id="hardware_predictor"
-        )
-    """
+def calcular_saude_hardware(app):
+
     with app.app_context():
         try:
             limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=HISTORICO_H)

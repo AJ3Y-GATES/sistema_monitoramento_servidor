@@ -1,20 +1,4 @@
-"""
-predictor.py — Previsão de Degradação de Componentes
-══════════════════════════════════════════════════════════════════
-Modelos:
-  1. Regressão Linear  (numpy)       — tendência global de longo prazo
-  2. Holt-Winters      (statsmodels) — tendência + sazonalidade a curto prazo
 
-Consenso: média das duas previsões.
-Se um dos modelos falhar (dados insuficientes), usa o outro sozinho.
-
-Componentes: CPU, RAM, Disco
-Serviços: frequência de falhas (stopped) — não usa modelos numéricos
-
-Chamado pelo APScheduler a cada INTERVALO_MIN minutos.
-Resultados guardados na tabela Previsao (substituição total por servidor).
-══════════════════════════════════════════════════════════════════
-"""
 
 import logging
 import numpy as np
@@ -25,11 +9,9 @@ from services.log_helper import log_info, log_warning
 
 log = logging.getLogger("predictor")
 
-# ─────────────────────────────────────────────
-#  Configuração
-# ─────────────────────────────────────────────
+
 INTERVALO_MIN   = 5
-HISTORICO_MIN   = 120     # janela de dados (2 horas)
+HISTORICO_MIN   = 120     
 HISTORICO_SVC_H = 6       # janela para serviços
 
 THRESHOLDS = {
@@ -38,14 +20,12 @@ THRESHOLDS = {
     "disco": 90.0,
 }
 
-HW_MIN_PONTOS  = 10   # mínimo de pontos para Holt-Winters
+HW_MIN_PONTOS  = 10   
 FALHAS_AVISO   = 2
 FALHAS_CRITICO = 4
 
 
-# ─────────────────────────────────────────────
-#  Modelo 1 — Regressão Linear
-# ─────────────────────────────────────────────
+
 def _regressao_linear(tempos, valores, threshold):
     try:
         coef = np.polyfit(tempos, valores, 1)
@@ -62,9 +42,7 @@ def _regressao_linear(tempos, valores, threshold):
         return None
 
 
-# ─────────────────────────────────────────────
-#  Modelo 2 — Holt-Winters
-# ─────────────────────────────────────────────
+
 def _holt_winters(valores, threshold, intervalo_h):
     if len(valores) < HW_MIN_PONTOS:
         return None
@@ -93,9 +71,7 @@ def _holt_winters(valores, threshold, intervalo_h):
         log.info(f"[HW ERRO] {e}")
         return None
 
-#-----------------------
-#   Modelo-3
-#-----------------------
+
 def _isolation_forest(valores, threshold):
     if len(valores) < 10:
         return None
@@ -108,20 +84,18 @@ def _isolation_forest(valores, threshold):
         modelo.fit(X)
         scores = modelo.decision_function(X)
 
-        # Tendência dos scores de anomalia (negativos = mais anómalo)
-        # Usamos regressão linear sobre os scores para ver se está a piorar
         tempos = np.arange(len(scores), dtype=float)
         coef   = np.polyfit(tempos, scores, 1)
-        slope  = float(coef[0])  # negativo = anomalias a aumentar
+        slope  = float(coef[0])  
 
-        # Estima horas_ate_critico com base na tendência actual do valor
+
         valor_atual = valores[-1]
         horas_ate_critico = None
         if valor_atual < threshold and slope < 0:
-            # Quantos passos até o score médio atingir o limiar de anomalia forte (-0.1)
+
             passos = abs((-0.1 - scores[-1]) / slope) if slope != 0 else None
             if passos and 0 < passos < 8760:
-                intervalo_h = 2.0 / max(len(valores) - 1, 1)  # janela de 2h
+                intervalo_h = 2.0 / max(len(valores) - 1, 1) 
                 horas_ate_critico = round(passos * intervalo_h, 1)
 
         return {"slope": round(-slope, 4), "horas_ate_critico": horas_ate_critico}
@@ -130,9 +104,7 @@ def _isolation_forest(valores, threshold):
         return None
 
 
-# ─────────────────────────────────────────────
-#  Consenso — média dos dois modelos
-# ─────────────────────────────────────────────
+
 def _consenso(rl, hw, if_result=None):
     resultados = [m for m in [rl, hw, if_result] if m is not None]
     if not resultados:
@@ -146,9 +118,6 @@ def _consenso(rl, hw, if_result=None):
     }
 
 
-# ─────────────────────────────────────────────
-#  Previsão por componente (CPU / RAM / Disco)
-# ─────────────────────────────────────────────
 def _prever_metrica(servidor_id, campo):
     limite   = datetime.utcnow() - timedelta(minutes=HISTORICO_MIN)
     attr_map = {"cpu": "cpu_uso", "ram": "ram_uso", "disco": "disco_uso"}
@@ -224,9 +193,7 @@ def _prever_metrica(servidor_id, campo):
     }
 
 
-# ─────────────────────────────────────────────
-#  Serviços — frequência de falhas
-# ─────────────────────────────────────────────
+
 def _prever_servicos(servidor_id):
     limite = datetime.utcnow() - timedelta(hours=HISTORICO_SVC_H)
     registos = (
@@ -273,14 +240,8 @@ def _prever_servicos(servidor_id):
     return resultado
 
 
-# ─────────────────────────────────────────────
-#  Entrada principal — scheduler
-# ─────────────────────────────────────────────
 def calcular_previsoes(app):
-    """
-    Uso no app.py:
-        scheduler.add_job(lambda: calcular_previsoes(app), "interval", minutes=INTERVALO_MIN)
-    """
+
     with app.app_context():
         try:
             limite = datetime.utcnow() - timedelta(minutes=INTERVALO_MIN * 2)

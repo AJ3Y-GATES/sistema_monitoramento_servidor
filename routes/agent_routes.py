@@ -9,38 +9,33 @@ log = logging.getLogger(__name__)
 
 agent_bp = Blueprint("agent", __name__, url_prefix="/api")
 
-# -- Token de segurança -------------------------------------------
+
 AGENT_TOKEN = "ALTERE_PARA_TOKEN_SECRETO"
 
-# -- Limites ------------------------------------------------------
+
 LIMITE_CPU   = 85.0
 LIMITE_RAM   = 80.0
 LIMITE_DISCO = 75.0
 
-# ── Cache em RAM — dashboard lê daqui em tempo real ─────────────
+
 agent_cache: dict = {}
 
-# ── Contador BD — grava a cada 6 ciclos (30s) ───────────────────
+
 _contadores: dict = {}
 CICLOS_POR_GRAVACAO = 6
 
-# ── CPU sustentada — só alerta após 2 minutos acima do limite ────
-# 24 ciclos × 5s = 120s = 2 minutos
-_cpu_ciclos_alto: dict  = {}   # {agent_id: nº ciclos consecutivos acima do limite}
-_cpu_alerta_activo: dict = {}  # {agent_id: True se alerta já foi criado}
+
+
+_cpu_ciclos_alto: dict  = {}   
+_cpu_alerta_activo: dict = {} 
 CICLOS_CPU_LIMITE = 24
 
 
-# ────────────────────────────────────────────────────────────────
-#  Token
-# ────────────────────────────────────────────────────────────────
 def _token_valido() -> bool:
     return request.headers.get("X-Agent-Token") == AGENT_TOKEN
 
 
-# ────────────────────────────────────────────────────────────────
-#  Rota principal — recebe payload do agente (a cada 5s)
-# ────────────────────────────────────────────────────────────────
+
 @agent_bp.route("/metrics/ingest", methods=["POST"])
 def ingest_metrics():
     if not _token_valido():
@@ -66,11 +61,11 @@ def ingest_metrics():
 
     cpu_valor = round(cpu.get("uso_total") or 0, 1)
 
-    # ── 1. Actualiza cache em RAM (sempre, a cada 5s) ────────────
+  
     agent_cache[agent_id] = {
         "agent_id":  agent_id,
         "timestamp": data_hora.isoformat(),
-        # ── Valores resumidos (dashboard principal) ──
+
         "cpu":       cpu_valor,
         "ram":       round(memoria.get("ram_percent") or 0, 1),
         "disco":     round(_disco_percent(disco_raw), 1),
@@ -88,17 +83,17 @@ def ingest_metrics():
         "sistema":    data.get("sistema", {}),
     }
 
-    # ── 2. Lógica de CPU sustentada ──────────────────────────────
+   
     _actualizar_cpu_sustentada(agent_id, cpu_valor)
 
-    # ── 3. Contador para gravação na BD ──────────────────────────
+  
     _contadores[agent_id] = _contadores.get(agent_id, 0) + 1
     deve_gravar = (_contadores[agent_id] % CICLOS_POR_GRAVACAO == 0)
 
     if not deve_gravar:
         return jsonify({"status": "cache", "ciclo": _contadores[agent_id]}), 200
 
-    # ── 4. A cada 6ª recepção — grava na BD ──────────────────────
+
     try:
         servidor = Servidor.query.filter_by(nome=agent_id).first()
         if not servidor:
@@ -133,7 +128,7 @@ def ingest_metrics():
         )
         db.session.add(metrica)
 
-        # ── Persiste saúde física do hardware ────────────────────
+  
         hw = data.get("hardware_health", {})
         if True:  # guarda sempre — mesmo vazio, para histórico e testes
             snap = HardwareSnapshot(
@@ -150,7 +145,7 @@ def ingest_metrics():
             )
             db.session.add(snap)
 
-        # ── Persiste estados dos serviços Windows ─────────────────
+     
         for svc in servicos:
             db.session.add(ServicoEstado(
                 servidor_id  = servidor.id,
@@ -158,17 +153,17 @@ def ingest_metrics():
                 estado       = svc.get("estado", ""),
             ))
 
-        # Alertas RAM, Disco e Serviços (imediatos)
+      
         _verificar_ram_disco(servidor.id, memoria, disco_raw)
         _verificar_servicos(servidor.id, servicos)
 
-        # Alerta CPU (só se sustentado por 2 minutos)
+
         _gravar_alerta_cpu_se_necessario(servidor.id, agent_id, cpu_valor)
 
         db.session.commit()
         log.info(f"BD actualizada — {agent_id} | CPU: {cpu_valor}%")
 
-        # Motor de incidentes + recuperacao automatica
+        
         from services.incident_engine import processar_payload_com_recuperacao as _processar
         # agent_url aponta para o servidor de recuperacao do agente (porta 5001)
         _agent_host = request.remote_addr or "127.0.0.1"
@@ -182,9 +177,7 @@ def ingest_metrics():
         return jsonify({"erro": str(e)}), 500
 
 
-# ────────────────────────────────────────────────────────────────
-#  Rota do dashboard — lê da cache (tempo real)
-# ────────────────────────────────────────────────────────────────
+
 @agent_bp.route("/metrics/latest/agent", methods=["GET"])
 def latest_agent():
     if not agent_cache:
@@ -193,14 +186,9 @@ def latest_agent():
     return jsonify(dados), 200
 
 
-# ────────────────────────────────────────────────────────────────
-#   CPU 
-# ────────────────────────────────────────────────────────────────
+
 def _actualizar_cpu_sustentada(agent_id: str, cpu_valor: float):
-    """
-    Incrementa o contador de ciclos com CPU alta.
-    Se CPU baixar, reset ao contador e marca alerta como inactivo.
-    """
+
     if cpu_valor >= LIMITE_CPU:
         _cpu_ciclos_alto[agent_id] = _cpu_ciclos_alto.get(agent_id, 0) + 1
         ciclos = _cpu_ciclos_alto[agent_id]
@@ -210,7 +198,7 @@ def _actualizar_cpu_sustentada(agent_id: str, cpu_valor: float):
                 f"por {ciclos * 5}s ({ciclos} ciclos)"
             )
     else:
-        # CPU voltou ao normal — reset
+     
         if _cpu_ciclos_alto.get(agent_id, 0) > 0:
             log.info(f"CPU normalizada — {agent_id}: {cpu_valor}%")
         _cpu_ciclos_alto[agent_id]   = 0
@@ -241,7 +229,7 @@ def _gravar_alerta_cpu_se_necessario(servidor_id: int, agent_id: str, cpu_valor:
             log_warning("agent_routes", f"Alerta CPU criado: {cpu_valor}% > {LIMITE_CPU}% | servidor_id={servidor_id}")
         _cpu_alerta_activo[agent_id] = True
     else:
-        # CPU abaixo do limite — resolve alerta activo se existir
+       
         alerta = Alerta.query.filter_by(
             servidor_id=servidor_id, tipo="cpu", status="ativo"
         ).first()
@@ -252,9 +240,7 @@ def _gravar_alerta_cpu_se_necessario(servidor_id: int, agent_id: str, cpu_valor:
         _cpu_alerta_activo[agent_id] = False
 
 
-# ────────────────────────────────────────────────────────────────
-#  Helpers
-# ────────────────────────────────────────────────────────────────
+
 def _disco_percent(disco: dict) -> float:
     for part in disco.get("partitions", []):
         if part.get("mountpoint", "") in ("/", "C:\\", "C:/"):
@@ -287,7 +273,7 @@ def _temperatura(cpu: dict) -> float | None:
 
 
 def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
-    """RAM e Disco — alertas imediatos (sem espera). Não duplica alertas activos."""
+    
     checks = [
         ("ram",   memoria.get("ram_percent", 0),  LIMITE_RAM),
         ("disco", _disco_percent(disco),           LIMITE_DISCO),
@@ -298,7 +284,7 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
                 servidor_id=servidor_id, tipo=tipo, status="ativo"
             ).first()
             if ja_activo:
-                # Actualiza valor — sem criar duplicado
+                
                 ja_activo.valor       = round(valor, 2)
                 ja_activo.data_alerta = datetime.now(timezone.utc).replace(tzinfo=None)
             else:
@@ -313,7 +299,7 @@ def _verificar_ram_disco(servidor_id: int, memoria: dict, disco: dict):
                 log.warning(f"Alerta {tipo.upper()} — {valor}% > {limite}%")
                 log_warning("agent_routes", f"Alerta {tipo.upper()} criado: {valor}% > {limite}% | servidor_id={servidor_id}")
         else:
-            # Valor voltou ao normal — resolve alerta activo se existir
+            
             alerta = Alerta.query.filter_by(
                 servidor_id=servidor_id, tipo=tipo, status="ativo"
             ).first()
@@ -337,7 +323,7 @@ def _verificar_servicos(servidor_id: int, servicos: list):
                 status="ativo",
             ).first()
             if ja_activo:
-                # Upsert — actualiza timestamp sem criar duplicado
+                
                 ja_activo.data_alerta = datetime.now(timezone.utc).replace(tzinfo=None)
             else:
                 db.session.add(Alerta(

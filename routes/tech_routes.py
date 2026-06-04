@@ -13,13 +13,13 @@ SENHA_MIN = 6
 # Validacao de email
 _EMAIL_RE = re.compile(r"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+\.[a-zA-Z]{2,6}$")
 
-# Apenas dominios autorizados -- edita esta lista conforme necessario
+
 _DOMINIOS_PERMITIDOS = {
     "ippls.ao",
     "gmail.com",
 }
 
-# Schema interno (nao exportado)
+
 _NOME_RE = re.compile(r"^[\w\s'\-]+$", re.UNICODE)
 
 class _TecnicoSchema(Schema):
@@ -51,10 +51,8 @@ _schema = _TecnicoSchema()
 
 # Validacao
 def _validar_tecnico(data, novo=True):
-    """
-    Valida campos de criacao ou edicao de tecnico.
-    Devolve lista de erros (vazia = valido).
-    """
+
+   
     erros = []
 
     campos = {}
@@ -84,13 +82,13 @@ def _validar_tecnico(data, novo=True):
     return erros
 
 
-# Pagina HTML
+
 @tech_bp.route("/dashboard/tecnico")
 def tecnico():
     return render_template("gestao.html")
 
 
-# Criar
+
 @tech_bp.route("/tecnico/", methods=["POST"])
 def create_tecnico():
     data = request.json or {}
@@ -120,7 +118,7 @@ def create_tecnico():
     return jsonify({"msg": "Tecnico criado com sucesso.", "id": t.id}), 201
 
 
-# Listar
+
 @tech_bp.route("/tecnico/", methods=["GET"])
 def listar_tecnicos():
     tecnicos = Tecnico.query.all()
@@ -130,7 +128,7 @@ def listar_tecnicos():
     ])
 
 
-# Atualizar
+
 @tech_bp.route("/tecnico/<int:tid>", methods=["PUT"])
 def update_tecnico(tid):
     t = db.session.get(Tecnico, tid)
@@ -166,7 +164,7 @@ def update_tecnico(tid):
     return jsonify({"msg": "Tecnico atualizado com sucesso."})
 
 
-# Eliminar
+
 @tech_bp.route("/tecnico/<int:tid>", methods=["DELETE"])
 def delete_tecnico(tid):
     t = db.session.get(Tecnico, tid)
@@ -183,7 +181,7 @@ def delete_tecnico(tid):
     return jsonify({"msg": "Tecnico eliminado com sucesso."})
 
 
-# Login
+
 @tech_bp.route("/login", methods=["POST"])
 def login_tecnico():
     data  = request.json or {}
