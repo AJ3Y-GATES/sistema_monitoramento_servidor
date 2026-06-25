@@ -12,7 +12,7 @@ log = logging.getLogger("hardware_predictor")
 INTERVALO_MIN  = 15       
 HISTORICO_H    = 48       
 
-# Disco — limiares S.M.A.R.T.
+
 SMART_REALLOCATED_AVISO   = 5    
 SMART_REALLOCATED_CRITICO = 50    
 SMART_PENDING_AVISO       = 1     
@@ -20,16 +20,16 @@ SMART_UNCORRECTABLE_CRITICO = 1
 SMART_HOURS_AVISO         = 30000 
 SMART_HOURS_CRITICO       = 50000 
 
-# CPU — throttling
+
 CPU_THROTTLE_AVISO   = 15.0   
 CPU_THROTTLE_CRITICO = 30.0   
 CPU_THROTTLE_AMOSTRAS = 3     
 
-# RAM ECC
+
 ECC_CORRIGIDOS_AVISO   = 10   
 ECC_CORRIGIDOS_CRITICO = 100  
 
-# Event Logs
+
 EVENT_AVISO   = 3    
 EVENT_CRITICO = 10   
 

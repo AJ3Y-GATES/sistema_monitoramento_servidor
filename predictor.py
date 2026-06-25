@@ -12,7 +12,7 @@ log = logging.getLogger("predictor")
 
 INTERVALO_MIN   = 5
 HISTORICO_MIN   = 120     
-HISTORICO_SVC_H = 6       # janela para serviços
+HISTORICO_SVC_H = 6       
 
 THRESHOLDS = {
     "cpu":   85.0,
@@ -142,7 +142,7 @@ def _prever_metrica(servidor_id, campo):
     rl = _regressao_linear(tempos, valores, threshold)
     hw = _holt_winters(valores, threshold, intervalo_h)
 
-    # Isolation Forest — só corre se configurado
+    
     from models.models import ConfiguracaoSistema
     cfg_sistema = ConfiguracaoSistema.query.filter_by(servidor_id=servidor_id).first()
     algoritmo   = cfg_sistema.algoritmo_principal if cfg_sistema else "isolation_forest"
@@ -171,7 +171,7 @@ def _prever_metrica(servidor_id, campo):
         nivel_risco = "normal"
         mensagem    = f"{campo.upper()} estável ({valor_atual}%)"
 
-    # substitui a linha do label
+    
     if if_result:
         label = "RL+HW+IF" if modelos == 3 else "IF"
     elif modelos == 2:
@@ -270,7 +270,7 @@ def calcular_previsoes(app):
                     db.session.commit()
                     log.info(f"Previsões actualizadas — servidor {sid} ({len(novas)} registos)")
 
-                    # Gera rotinas de manutencao preventiva
+                    
                     from services.manutencao_engine import gerar_manutencoes
                     gerar_manutencoes(sid)
                     criticos = [p for p in novas if p.nivel_risco == "critico"]

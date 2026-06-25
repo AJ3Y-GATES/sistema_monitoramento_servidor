@@ -1,9 +1,9 @@
 import os
 import logging
 import time
-
 import psutil
-from flask import Flask, jsonify, render_template
+
+from flask import Flask, jsonify, render_template, request
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from models.models import db, Servidor, Alerta, Metrica
@@ -16,6 +16,7 @@ from routes.reports_routes  import bp_relatorio
 from routes.agent_routes    import agent_bp
 from routes.historico_routes import historico_bp
 from routes.config_routes import config_bp
+from routes.auth_routes import auth_bp
 
 
 from services.incident_engine import verificar_agente_silencioso
@@ -35,9 +36,9 @@ log = logging.getLogger(__name__)
 
 
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"]        = "sqlite:///monitoramento.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///monitoramento.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"]                     = "dev-secret-key-2026"
+app.config["SECRET_KEY"] = "dev-secret-key-2026"
 
 
 
@@ -50,6 +51,7 @@ app.register_blueprint(bp_relatorio)
 app.register_blueprint(agent_bp)
 app.register_blueprint(historico_bp)
 app.register_blueprint(config_bp)
+app.register_blueprint(auth_bp)
 
 
 
@@ -58,6 +60,13 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
     log.info("Banco de dados inicializado.")
+
+
+# No app.py, altera o erro handler para renderizar o template em vez de JSON
+@app.errorhandler(415)
+def erro_media_type(e):
+    return render_template("errors.html"), 415
+
 
 
 
@@ -105,7 +114,6 @@ def reset_database():
     except Exception as e:
         log.error(f"Erro ao resetar banco: {e}")
         return jsonify({"erro": str(e)}), 500
-
 
 
 @app.route("/health")
@@ -197,4 +205,4 @@ if __name__ == "__main__":
     if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
         iniciar_scheduler()
 
-    app.run(debug=True)
+    app.run(host="0.0.0.0",port=5000,debug=True)

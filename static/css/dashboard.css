@@ -1,10 +1,21 @@
 :root {
+    --bg-base: #0B0E14; --bg-surface: #151A27; --border: #2A344A; --text-main: #F8FAFC;
+    [data-theme='light'] {
+    --bg-base: #F1F5F9; --bg-surface: #FFFFFF; --border: #E2E8F0; --text-main: #0B0E14;
+    }
+.card { background: var(--bg-surface); border: 1px solid var(--border); }
+
+
     --bg-base: #0B0E14; --bg-surface: #151A27; --bg-surface-hover: #1E2536; --border: #2A344A;
     --text-main: #F8FAFC; --text-muted: #8B9BB4;
     --cyan: #00F0FF; --indigo: #6366F1; --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Outfit', sans-serif; background-color: var(--bg-base); color: var(--text-main); display: flex; height: 100vh; background-image: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 400px), radial-gradient(circle at bottom left, rgba(0, 240, 255, 0.05), transparent 400px); overflow: hidden; }
+body { 
+    background-color: var(--bg-base); color: var(--text-main); transition: 0.3s; 
+
+
+    font-family: 'Outfit', sans-serif; background-color: var(--bg-base); color: var(--text-main); display: flex; height: 100vh; background-image: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 400px), radial-gradient(circle at bottom left, rgba(0, 240, 255, 0.05), transparent 400px); overflow: hidden; }
 ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: var(--bg-base); } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 .text-cyan { color: var(--cyan); } .text-success { color: var(--success); } .text-warning { color: var(--warning); } .text-danger { color: var(--danger); }
 .bg-danger { background: linear-gradient(90deg, #b91c1c, var(--danger)); } .bg-warning { background: linear-gradient(90deg, #b45309, var(--warning)); }

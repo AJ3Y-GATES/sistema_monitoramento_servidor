@@ -75,7 +75,6 @@ def ingest_metrics():
         "processos": len(processos),
         "servicos":  servicos,
         "cpu_ciclos_alto": _cpu_ciclos_alto.get(agent_id, 0),
-        # ── Payload completo (tooltip de detalhes) ──
         "cpu_raw":    cpu,
         "memoria":    memoria,
         "disco_raw":  disco_raw,
@@ -130,7 +129,7 @@ def ingest_metrics():
 
   
         hw = data.get("hardware_health", {})
-        if True:  # guarda sempre — mesmo vazio, para histórico e testes
+        if True:  
             snap = HardwareSnapshot(
                 servidor_id              = servidor.id,
                 smart_json               = json.dumps(hw.get("smart", [])),
@@ -165,7 +164,7 @@ def ingest_metrics():
 
         
         from services.incident_engine import processar_payload_com_recuperacao as _processar
-        # agent_url aponta para o servidor de recuperacao do agente (porta 5001)
+   
         _agent_host = request.remote_addr or "127.0.0.1"
         _processar(servidor.id, data, f"http://{_agent_host}:5001")
 

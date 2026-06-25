@@ -82,7 +82,7 @@ def resolver_alerta(alerta_id):
         agora = datetime.now(timezone.utc).replace(tzinfo=None)
         alerta.status = "resolvido"
 
-        # Fecha incidente associado dentro da mesma transação
+        
         inc = (
             Incidente.query
             .filter_by(
