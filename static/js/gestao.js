@@ -1,6 +1,4 @@
-  // ─────────────────────────────────────────────
-    //  Helpers
-    // ─────────────────────────────────────────────
+ 
     function toast(msg, tipo = "ok") {
         const el = document.getElementById("toast");
         el.textContent = msg;
@@ -16,9 +14,7 @@
         return `<span class="badge ${nivel}">${nivel === "admin" ? "Admin" : "Técnico"}</span>`;
     }
 
-    // ─────────────────────────────────────────────
-    //  Listar Técnicos
-    // ─────────────────────────────────────────────
+  
     async function carregarTecnicos() {
         const lista = document.getElementById("team-list");
         try {

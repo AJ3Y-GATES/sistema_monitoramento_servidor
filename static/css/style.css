@@ -148,6 +148,18 @@
       opacity: .85;
     }
 
+
+    .error-alert {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+}
  
     @media (max-width: 480px) {
       .login-card { padding: 22px 20px; }

@@ -1,0 +1,15 @@
+:root { 
+    --bg-base:  #f0f0f0;
+    --bg-sidebar:  #183459; 
+    --bg-surface: #ffffff;
+    --border: transparent;
+    --text-main: #183459; 
+    --text-muted: #8B9BB4; 
+    --text-sidebar:  #b8b7b7;
+    --text-sidebar-focus: #e9eaf5;
+    --cyan: #0499a3; 
+    --indigo: #6366F1; 
+    --success: #10B981; 
+    --warning: #f09c0b; 
+    --danger: #f72d2d; 
+}

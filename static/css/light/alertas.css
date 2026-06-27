@@ -1,0 +1,26 @@
+:root { --red: #A6212C; --dark-blue: #183459; --blue: #165F8C; --yellow: #F2BA52; --light: #F2F2F2; --white: #FFFFFF; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background-color: var(--light); color: var(--dark-blue); display: flex; height: 100vh; }
+.sidebar { width: 280px; background-color: var(--dark-blue); padding: 30px 0; border-radius: 0 24px 24px 0; display: flex; flex-direction: column; z-index: 10; box-shadow: 4px 0 20px rgba(0,0,0,0.05); }
+.brand { display: flex; align-items: center; padding: 0 30px; margin-bottom: 40px; color: var(--white); }
+.logo-dot { width: 14px; height: 14px; background-color: var(--yellow); border-radius: 50%; margin-right: 12px; }
+.brand h2 { font-weight: 600; font-size: 22px; }
+.sidebar a { display: block; padding: 16px 30px; color: rgba(242, 242, 242, 0.7); text-decoration: none; font-weight: 500; transition: all 0.3s ease; position: relative; }
+.sidebar a:hover, .sidebar a.active { color: var(--white); background-color: rgba(22, 95, 140, 0.3); }
+.sidebar a.active::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 5px; background-color: var(--yellow); border-radius: 0 4px 4px 0; }
+.content { flex: 1; padding: 40px; overflow-y: auto; }
+header { margin-bottom: 30px; }
+h1 { font-size: 28px; font-weight: 700; margin-bottom: 5px; }
+.subtitle { color: var(--blue); font-size: 15px; }
+.card { background: var(--white); border-radius: 16px; box-shadow: 0 8px 24px rgba(24, 52, 89, 0.04); margin-bottom: 15px; }
+.alert-box { display: flex; align-items: center; padding: 20px 25px; transition: transform 0.2s ease; border-left: 6px solid transparent; }
+.alert-box:hover { transform: scale(1.01); box-shadow: 0 10px 30px rgba(24, 52, 89, 0.08); }
+.alert-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 20px; opacity: 0.9; }
+.bg-red { background-color: var(--red); } .bg-yellow { background-color: var(--yellow); } .bg-blue { background-color: var(--blue); }
+.alert-content { flex: 1; }
+.alert-content h3 { font-size: 16px; margin-bottom: 4px; color: var(--dark-blue); }
+.alert-content p { font-size: 14px; color: #666; line-height: 1.5; }
+.alert-time { font-size: 12px; font-weight: 600; color: #999; white-space: nowrap; margin-left: 20px; }
+.falha { border-left-color: var(--red); background-color: #FFFafa; }
+.atencao { border-left-color: var(--yellow); background-color: #FFfdf5; }
+.info { border-left-color: var(--blue); }

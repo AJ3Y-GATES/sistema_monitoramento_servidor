@@ -182,17 +182,3 @@ def delete_tecnico(tid):
 
 
 
-@tech_bp.route("/login", methods=["POST"])
-def login_tecnico():
-    data  = request.json or {}
-    email = (data.get("email") or "").strip().lower()
-    senha = data.get("senha") or ""
-
-    if not email or not senha:
-        return jsonify({"erro": "Email e senha sao obrigatorios."}), 400
-
-    t = Tecnico.query.filter_by(email=email).first()
-    if not t or not t.check_password(senha):
-        return jsonify({"erro": "Credenciais invalidas."}), 401
-
-    return jsonify({"id": t.id, "nome": t.nome, "email": t.email, "nivel": t.nivel})

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Recuperar Senha</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="login-card">
+        <div class="header">
+            <div class="title">Recuperar Senha</div>
+        </div>
+        <form action="/recuperar-senha" method="post">
+            <div class="field">
+                <label for="email">Insere o teu email registado</label>
+                <input type="text" id="email" name="email" required />
+            </div>
+            <button class="btn" type="submit">Enviar Link</button>
+            <a href="/login" style="display:block; text-align:center; margin-top:15px; color:#aaa;">Voltar ao login</a>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,6 +1,4 @@
-// ─────────────────────────────────────────────
-//  Central de Alertas — lê dados reais da BD
-// ─────────────────────────────────────────────
+
 const INTERVALO_MS    = 10000; // actualiza a cada 10s
 let   filtroActivo    = "todos";
 

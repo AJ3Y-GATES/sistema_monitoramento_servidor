@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Senha</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="login-card">
+        <div class="header">
+            <div class="title">Definir Nova Senha</div>
+        </div>
+        <form action="/resetar-senha/{{ token }}" method="post">
+            <div class="field">
+                <label for="password">Nova Senha</label>
+                <input type="password" id="password" name="password" required />
+            </div>
+            <button class="btn" type="submit">Salvar Senha</button>
+        </form>
+    </div>
+</body>
+</html>

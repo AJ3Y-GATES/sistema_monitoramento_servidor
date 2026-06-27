@@ -63,11 +63,6 @@ with app.app_context():
 
 
 # No app.py, altera o erro handler para renderizar o template em vez de JSON
-@app.errorhandler(415)
-def erro_media_type(e):
-    return render_template("errors.html"), 415
-
-
 
 
 @app.route("/")
@@ -115,7 +110,22 @@ def reset_database():
         log.error(f"Erro ao resetar banco: {e}")
         return jsonify({"erro": str(e)}), 500
 
-
+@app.route("/rotas")
+def listar_rotas():
+    import urllib
+    output = []
+    for rule in app.url_map.iter_rules():
+        options = {}
+        for arg in rule.arguments:
+            options[arg] = f"[{arg}]"
+        
+        methods = ','.join(sorted(rule.methods))
+        url = urllib.parse.unquote(rule.rule)
+        line = f"{rule.endpoint:50s} {methods:20s} {url}"
+        output.append(line)
+    
+    # Retorna como texto simples para leres facilmente no browser
+    return "<pre>" + "\n".join(sorted(output)) + "</pre>"
 @app.route("/health")
 def health_check():
     try:

@@ -11,15 +11,15 @@
 <body>
      <aside class="sidebar">
 
-        <div class="brand">
-            <i class="bi bi-hdd-rack-fill glow-cyan"></i>
-            <h2>IPPLS <span class="text-cyan">Server</span></h2>
+        <div class="brand">            
+            <img src="../static/img/ippls-preview.png" alt="" srcset="" width="110rem">
+            <h2>IPPLS <span>Server</span></h2>
         </div>
 
         <nav>
             <a href="/" class="active">
                 <i class="bi bi-grid-1x2-fill"></i>
-                Dashboard
+                Painel de Controle
             </a>
 
             <a href="/dashboard/alerts" >
@@ -94,11 +94,15 @@
                 </ul>
             </div>
         </div>
+        <div class="grafico-permanente" style="width: 100%; height: 300px;">
+            <canvas id="realTimeChart"></canvas>
+        </div>
     </main>
 
 
-  <script src="/static/js/dashboard.js"></script>
 
-
+<script src="/static/js/chart.js"></script>
+<script src="/static/js/chart.umd.js"></script>
+<script src="/static/js/dashboard.js"></script>
 </body>
 </html>
