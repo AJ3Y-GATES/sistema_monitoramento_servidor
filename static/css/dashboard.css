@@ -226,6 +226,7 @@ h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5
 ===================== */
 
 /* Fundo escuro */
+
 #meuModal{
     position: fixed;
     inset: 0;
@@ -249,14 +250,14 @@ h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5
 
 .modal-content{
 
-    width:min(1100px,92vw);
-    max-height:90vh;
+    width:min(1000px,98vw);
+    max-height:98vh;
 
     overflow:auto;
 
     border-radius:20px;
 
-    background:#101826;
+    background: var(--bg-base);
 
     border:1px solid rgba(255,255,255,.08);
 
@@ -281,4 +282,42 @@ h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5
 
     }
 
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.info-box{
+
+    background:#1c2333;
+
+    border:1px solid rgba(255,255,255,.05);
+
+    border-radius:12px;
+
+    padding:16px;
+
+}
+
+.info-box span{
+    display:block;
+    color:#8b98b6;
+    font-size:13px;
+    margin-bottom:6px;
+}
+.info-box strong{
+    color:#fff;
+    font-size:12px;
+}
+.partition{
+    margin-bottom:15px;
+}
+.partition-top{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:6px;
 }

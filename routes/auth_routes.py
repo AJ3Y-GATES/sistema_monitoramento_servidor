@@ -71,6 +71,7 @@ def login():
         if tecnico and tecnico.check_password(senha):
             session['tecnico_id'] = tecnico.id
             session['tecnico_nome'] = tecnico.nome
+            print(session)
             return redirect(url_for('dashboard'))
         
         flash('Credenciais inválidas.')
@@ -78,6 +79,13 @@ def login():
         return render_template('login.html', email_digitado=email), 401
     
     return render_template('login.html')
+
+@auth_bp.route("/logout")
+def logout():
+
+    session.clear()
+
+    return redirect("/login")
 
 @auth_bp.route('/recuperar-senha', methods=['GET', 'POST'])
 def pedir_recuperacao():

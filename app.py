@@ -18,7 +18,7 @@ from routes.historico_routes import historico_bp
 from routes.config_routes import config_bp
 from routes.auth_routes import auth_bp
 
-
+from security import init_security
 from services.incident_engine import verificar_agente_silencioso
 from predictor import calcular_previsoes, INTERVALO_MIN
 from hardware_predictor import calcular_saude_hardware, INTERVALO_MIN as HW_INTERVALO_MIN
@@ -36,6 +36,7 @@ log = logging.getLogger(__name__)
 
 
 app = Flask(__name__)
+init_security(app)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///monitoramento.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"] = "dev-secret-key-2026"
