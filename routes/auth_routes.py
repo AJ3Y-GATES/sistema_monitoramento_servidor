@@ -58,6 +58,7 @@ def verificar_token_recuperacao(token, expiracao_segundos=3600): # Expira em 1 h
 
 auth_bp = Blueprint('auth', __name__)
 
+@auth_bp.route('/')
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':

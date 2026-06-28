@@ -65,6 +65,7 @@ h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5
     border: 1px solid var(--border); 
     border-radius: 20px; 
     padding: 25px; 
+    cursor: pointer;
 }
 .grid-saude { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px; }
 .card { 
@@ -220,15 +221,64 @@ h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5
 }
 */
 
-.modal-overlay {
+/* =====================
+   MODAL COMPONENTES
+===================== */
+
+/* Fundo escuro */
+#meuModal{
     position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0,0,0,0.7);
-    display: none; /* Começa escondido */
+    inset: 0;
+
+    display: none;
+
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+
+    background: rgba(0,0,0,.65);
+
+    backdrop-filter: blur(5px);
+
+    z-index: 9999;
 }
 
-.modal-overlay.show { display: flex; }
+/* quando abrir */
+#meuModal.show{
+    display:flex;
+}
+
+.modal-content{
+
+    width:min(1100px,92vw);
+    max-height:90vh;
+
+    overflow:auto;
+
+    border-radius:20px;
+
+    background:#101826;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    padding:30px;
+
+    animation:modalShow .25s ease;
+}
+
+@keyframes modalShow{
+
+    from{
+
+        opacity:0;
+        transform:translateY(20px) scale(.96);
+
+    }
+
+    to{
+
+        opacity:1;
+        transform:translateY(0) scale(1);
+
+    }
+
+}

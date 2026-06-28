@@ -65,8 +65,9 @@ with app.app_context():
 # No app.py, altera o erro handler para renderizar o template em vez de JSON
 
 
-@app.route("/")
+@app.route("/dashboard", methods=['GET','POST'])
 def dashboard():
+    
     return render_template("dashboard.html")
 
 @app.route("/dashboard/configuracoes")

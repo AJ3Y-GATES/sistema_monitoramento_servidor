@@ -17,7 +17,7 @@
         </div>
 
         <nav>
-            <a href="/" class="active">
+            <a href="/dashboard" class="active">
                 <i class="bi bi-grid-1x2-fill"></i>
                 Painel de Controle
             </a>
@@ -58,17 +58,17 @@
         <div id="metric-tooltip" class="metric-tooltip glass" style="display:none"></div>
 
         <div class="grid-saude">
-            <div class="card glass" data-metric="cpu">
+            <div class="card glass" data-metric="cpu" onclick="abrirModal('cpu')">
                 <div class="card-top"><i class="bi bi-cpu text-cyan"></i> <span class="status-text text-cyan">Normal</span></div>
                 <h3>Processamento (CPU)</h3>
                 <div class="metric-value text-cyan" id="card-cpu">-<span>%</span></div>
             </div>
-            <div class="card glass" data-metric="ram">
+            <div class="card glass" data-metric="ram" onclick="abrirModal('ram')">
                 <div class="card-top"><i class="bi bi-memory text-warning"></i> <span class="status-text text-warning">Atenção</span></div>
                 <h3>Memória (RAM)</h3>
                 <div class="metric-value text-warning" id="card-ram">-<span>%</span></div>
             </div>
-            <div class="card glass glow-danger-box" data-metric="disco">
+            <div class="card glass glow-danger-box" data-metric="disco" onclick="abrirModal('disco')">
                 <div class="card-top"><i class="bi bi-database text-danger"></i> <span class="status-text text-danger pulse">Crítico</span></div>
                 <h3>Armazenamento</h3>
                 <div class="metric-value text-danger" id="card-disco">-<span>%</span></div>
@@ -94,15 +94,36 @@
                 </ul>
             </div>
         </div>
-        <div class="grafico-permanente" style="width: 100%; height: 300px;">
-            <canvas id="realTimeChart"></canvas>
-        </div>
+
     </main>
 
 
+<div id="meuModal" class="modal">
 
-<script src="/static/js/chart.js"></script>
+    <div class="modal-content">
+
+        <button onclick="fecharModal()">✕</button>
+
+        <div class="modal-header">
+            <i id="modal-icon"></i>
+            <h2 id="modal-titulo"></h2>
+        </div>
+
+        <div id="modal-conteudo"></div>
+
+        <!-- gráfico -->
+        <div class="modal-chart">
+            <canvas id="realTimeChart"></canvas>
+        </div>
+
+    </div>
+
+</div>
 <script src="/static/js/chart.umd.js"></script>
+<script src="/static/js/chart.js"></script>
+<script src="/static/js/metrics.js"></script>
+<script src="/static/js/forecast.js"></script>
+<script src="/static/js/modal.js"></script>
 <script src="/static/js/dashboard.js"></script>
 </body>
 </html>

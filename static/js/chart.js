@@ -7,6 +7,7 @@ const RealTimeChart = {
     maxPoints: 60,
 
     history: {
+        labels: [], // <-- ADICIONADO: Guarda o histórico de tempo
         cpu: [],
         ram: [],
         disco: [],
@@ -46,102 +47,47 @@ const RealTimeChart = {
             type: "line",
 
             data: {
-
                 labels: [],
-
                 datasets: [{
-
                     label: this.labels.cpu,
-
                     data: [],
-
                     borderColor: this.colors.cpu,
-
                     backgroundColor: this.colors.cpu + "33",
-
                     fill: true,
-
                     tension: .35,
-
                     pointRadius: 2,
-
                     pointHoverRadius: 5,
-
                     borderWidth: 2
-
                 }]
-
             },
 
             options: {
-
                 responsive: true,
-
                 maintainAspectRatio: false,
-
-                animation: {
-                    duration: 400
-                },
-
-                interaction: {
-                    intersect: false,
-                    mode: "index"
-                },
-
+                animation: { duration: 400 },
+                interaction: { intersect: false, mode: "index" },
                 plugins: {
-
-                    legend: {
-
-                        labels: {
-                            color: "#fff"
-                        }
-
-                    }
-
+                    legend: { labels: { color: "#fff" } }
                 },
-
                 scales: {
-
                     x: {
-
-                        ticks: {
-                            color: "#9ca3af"
-                        },
-
-                        grid: {
-                            color: "rgba(255,255,255,.05)"
-                        }
-
+                        ticks: { color: "#9ca3af" },
+                        grid: { color: "rgba(255,255,255,.05)" }
                     },
-
                     y: {
-
                         beginAtZero: true,
-
                         max: 100,
-
-                        ticks: {
-                            color: "#9ca3af"
-                        },
-
-                        grid: {
-                            color: "rgba(255,255,255,.06)"
-                        }
-
+                        ticks: { color: "#9ca3af" },
+                        grid: { color: "rgba(255,255,255,.06)" }
                     }
-
                 }
-
             }
-
         });
-
     },
 
     async loadHistory(url){
 
         try{
-
             const response = await fetch(url);
 
             if(!response.ok)
@@ -149,55 +95,44 @@ const RealTimeChart = {
 
             const data = await response.json();
 
+            // Reinicia o histórico incluindo os labels
             this.history = {
+                labels: [],
                 cpu: [],
                 ram: [],
                 disco: [],
                 temperatura: []
             };
 
-            this.instance.data.labels = [];
-
-            data.forEach(item=>{
-
+            data.forEach(item => {
                 this.history.cpu.push(item.cpu);
                 this.history.ram.push(item.ram);
                 this.history.disco.push(item.disco);
 
-                // quando o backend começar a enviar temperatura
-                if(item.temperatura!==undefined)
+                if(item.temperatura !== undefined)
                     this.history.temperatura.push(item.temperatura);
 
-                this.instance.data.labels.push(
-
-                    new Date(item.timestamp).toLocaleTimeString([],{
-
-                        hour:"2-digit",
-                        minute:"2-digit"
-
+                // <-- ADICIONADO: Guarda a hora no histórico central
+                this.history.labels.push(
+                    new Date(item.timestamp).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit"
                     })
-
                 );
-
             });
 
             this.setMetric(this.currentMetric);
-
         }
-
         catch(err){
-
             console.error(err);
-
         }
-
     },
-        setMetric(metric) {
+
+    setMetric(metric) {
 
         if (!this.instance) return;
 
-        if (!this.history[metric])
-            return;
+        if (!this.history[metric]) return;
 
         this.currentMetric = metric;
 
@@ -208,92 +143,74 @@ const RealTimeChart = {
         dataset.backgroundColor = this.colors[metric] + "33";
 
         if (metric === "temperatura") {
-
             this.instance.options.scales.y.max = 100;
-
         } else {
-
             this.instance.options.scales.y.max = 100;
-
         }
 
         dataset.data = [...this.history[metric]];
 
-        this.instance.data.labels = dataset.data.map((_, i) => i + 1);
+        // <-- CORRIGIDO: Usa o array de tempo real em vez de i + 1
+        this.instance.data.labels = [...this.history.labels];
 
         this.instance.update();
-
     },
 
     addPoint(payload) {
 
-        if (!this.instance || !payload)
-            return;
+        if (!this.instance || !payload) return;
+
+        // <-- ADICIONADO: Regista a hora do novo ponto em tempo real
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        this.history.labels.push(now);
+
+        if (this.history.labels.length > this.maxPoints) {
+            this.history.labels.shift();
+        }
 
         const valores = {
-
             cpu: payload.cpu,
-
             ram: payload.ram,
-
             disco: payload.disco,
-
             temperatura: (() => {
-
                 const temps = payload.temperaturas ??
                               payload.cpu?.temperaturas ??
                               {};
 
-                const valores = Object.values(temps)
-                    .filter(v => typeof v === "number");
-
-                return valores.length
-                    ? Math.max(...valores)
-                    : null;
-
+                const vals = Object.values(temps).filter(v => typeof v === "number");
+                return vals.length ? Math.max(...vals) : null;
             })()
-
         };
 
         Object.entries(valores).forEach(([metric, value]) => {
-
-            if (value === null || value === undefined)
-                return;
+            if (value === null || value === undefined) return;
 
             this.history[metric].push(Number(value));
 
             if (this.history[metric].length > this.maxPoints)
                 this.history[metric].shift();
-
         });
 
         const dados = this.history[this.currentMetric];
 
-        this.instance.data.labels = dados.map((_, i) => i + 1);
-
+        // <-- CORRIGIDO: Aplica a linha temporal ao gráfico
+        this.instance.data.labels = [...this.history.labels];
         this.instance.data.datasets[0].data = [...dados];
 
         this.instance.update("none");
-
     },
 
     clear() {
 
-        if (!this.instance)
-            return;
+        if (!this.instance) return;
 
         Object.keys(this.history).forEach(k => {
-
             this.history[k] = [];
-
         });
 
         this.instance.data.labels = [];
-
         this.instance.data.datasets[0].data = [];
-
         this.instance.update();
-
     }
-
 };
+window.RealTimeChart = RealTimeChart;
