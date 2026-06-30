@@ -44,9 +44,6 @@ function preencherModal(tipo) {
 
         case "cpu":
 
-            titulo.textContent = "Processador";
-
-            icone.className = "bi bi-cpu-fill";
 
             const cpu = dados.cpu_raw;
 
@@ -109,9 +106,6 @@ function preencherModal(tipo) {
 
         case "ram":
 
-            titulo.textContent = "Memória";
-
-            icone.className = "bi bi-memory";
 
             const ram = dados.memoria;
 
@@ -178,9 +172,6 @@ function preencherModal(tipo) {
 
         case "disco":
 
-            titulo.textContent = "Disco";
-
-            icone.className = "bi bi-hdd-fill";
 
             const hw = dados.disco_raw.hardware[0];
 

@@ -165,61 +165,7 @@ h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5
 .grid-2 .lista-servicos::-webkit-scrollbar-thumb { background: var(--bg-sidebar); border-radius: 4px; }
 .grid-2 .lista-servicos li { padding: 10px 12px; }
 
-/* ── Tooltip de detalhes dos cards ── */
-/*.metric-tooltip {
-    position: fixed;
-    z-index: 999;
-    padding: 20px 24px;
-    min-width: 260px;
-    max-width: 320px;
-    pointer-events: none;
-    border-radius: 16px;
-    background: var(--bg-base);
-    border: 1px solid var(--border);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-    backdrop-filter: blur(16px);
-    animation: tooltip-in .15s ease;
-}
-@keyframes tooltip-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-.tooltip-title {
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .8px;
-    color: var(--text-muted);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.tooltip-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 7px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    font-size: 14px;
-}
-.tooltip-row:last-child { border-bottom: none; }
-.tooltip-row .lbl { color: var(--text-muted); }
-.tooltip-row .val { font-weight: 600; font-family: monospace; }
-.tooltip-bar-wrap {
-    width: 100%;
-    height: 5px;
-    background: rgba(255,255,255,0.07);
-    border-radius: 4px;
-    margin-top: 12px;
-    overflow: hidden;
-}
-.tooltip-bar {
-    height: 100%;
-    border-radius: 4px;
-    transition: width .4s ease;
-}
-*/
+
 
 /* =====================
    MODAL COMPONENTES

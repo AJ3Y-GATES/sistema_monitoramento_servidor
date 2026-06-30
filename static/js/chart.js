@@ -7,7 +7,7 @@ const RealTimeChart = {
     maxPoints: 60,
 
     history: {
-        labels: [], // <-- ADICIONADO: Guarda o histórico de tempo
+        labels: [], 
         cpu: [],
         ram: [],
         disco: [],

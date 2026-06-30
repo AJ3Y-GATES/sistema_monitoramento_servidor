@@ -131,7 +131,7 @@ def resetar_senha(token):
         tecnico = Tecnico.query.filter_by(email=email).first()
         
         if tecnico:
-            tecnico.set_password(nova_senha) # O teu método que guarda a senha
+            tecnico.set_password(nova_senha)    
             db.session.commit()
             flash('Senha atualizada com sucesso! Podes fazer login.')
             return redirect(url_for('auth.login'))

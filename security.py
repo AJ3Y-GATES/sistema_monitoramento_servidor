@@ -3,16 +3,14 @@ from flask import session, request, redirect, url_for
 
 PUBLIC_ENDPOINTS = {
     "auth.login",
-    "auth.pedir_recuperacao",
     "auth.resetar_senha ",
+    "auth.pedir_recuperacao",
     "agent.ingest_metrics",
     "agent.latest_agent ",
     "metrics.forecast ",
     "auth.logout",
     "listar_rotas",
     "static",
-    "relatorio.relatorio_page",
-    "relatorio.relatorio_dados"
 }
 
 def init_security(app):
