@@ -19,14 +19,6 @@ except ImportError:
 bp_relatorio = Blueprint('relatorio', __name__)
 
 
-
-@bp_relatorio.route('/relatorio')
-def relatorio_page():
-
-    return render_template('relatorio.html')
-
-
-
 @bp_relatorio.route('/api/relatorio/dados')
 def relatorio_dados():
 

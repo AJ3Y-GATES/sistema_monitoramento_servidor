@@ -69,8 +69,9 @@ def login():
         tecnico = Tecnico.query.filter_by(email=email).first()
         
         if tecnico and tecnico.check_password(senha):
-            session['tecnico_id'] = tecnico.id
-            session['tecnico_nome'] = tecnico.nome
+            session["tecnico_id"] = tecnico.id
+            session["tecnico_nome"] = tecnico.nome
+            session["tecnico_nivel"] = tecnico.nivel
             print(session)
             return redirect(url_for('dashboard'))
         

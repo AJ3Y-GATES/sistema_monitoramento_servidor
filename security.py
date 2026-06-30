@@ -1,14 +1,18 @@
+from functools import wraps
 from flask import session, request, redirect, url_for
 
 PUBLIC_ENDPOINTS = {
     "auth.login",
-    "/logout",
-    "auth.recuperar",
-    "auth.reset_password",
+    "auth.pedir_recuperacao",
+    "auth.resetar_senha ",
     "agent.ingest_metrics",
     "agent.latest_agent ",
     "metrics.forecast ",
-    "rotas"
+    "auth.logout",
+    "listar_rotas",
+    "static",
+    "relatorio.relatorio_page",
+    "relatorio.relatorio_dados"
 }
 
 def init_security(app):
@@ -29,3 +33,15 @@ def init_security(app):
 
         if "tecnico_id" not in session:
             return redirect(url_for("auth.login"))
+
+
+def admin_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+
+        if session.get("tecnico_nivel") != "admin":
+            return redirect("/dashboard")
+
+        return f(*args, **kwargs)
+
+    return wrapper

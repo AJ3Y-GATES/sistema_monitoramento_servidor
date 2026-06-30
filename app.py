@@ -34,9 +34,9 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 
-
 app = Flask(__name__)
 init_security(app)
+
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///monitoramento.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"] = "dev-secret-key-2026"

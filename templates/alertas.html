@@ -13,12 +13,12 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <img src="../static/img/ippls-white.png" alt="" srcset="" width="110rem">
+            <img src="../static/img/ippls-preview.png" alt="" srcset="" width="110rem">
             <h2>IPPLS <span class="text-cyan">Server</span></h2>
         </div>
 
         <nav>
-            <a href="/dashboard" class="active">
+            <a href="/dashboard">
                 <i class="bi bi-grid-1x2-fill"></i>
                 Painel de Controle
             </a>
@@ -44,7 +44,29 @@
                 Configurações
             </a>
         </nav>
+        <div class="sidebar-user">
 
+    <div id="user-info">
+
+        <div id="avatar">
+            {{ session.tecnico_nome[0]|upper }}
+        </div>
+
+        <div class="user-text">
+            <strong>{{ session.tecnico_nome }}</strong>
+            <span>
+                {{ "Administrador" if session.tecnico_nivel == "admin" else "Técnico" }}
+            </span>
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('auth.logout') }}" id="logout-btn">
+        <i class="bi bi-box-arrow-right"></i>
+        Terminar sessão
+    </a>
+
+</div>  
     </aside>
 
     <main class="content">

@@ -2,6 +2,7 @@ import re
 from flask import Blueprint, request, jsonify, render_template
 from marshmallow import fields, validate, validates, ValidationError, Schema, EXCLUDE
 from models.models import db, Tecnico
+from security import admin_required
 
 tech_bp = Blueprint("tech", __name__)
 
@@ -84,6 +85,7 @@ def _validar_tecnico(data, novo=True):
 
 
 @tech_bp.route("/dashboard/tecnico")
+@admin_required
 def tecnico():
     return render_template("gestao.html")
 

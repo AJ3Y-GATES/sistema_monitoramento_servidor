@@ -44,6 +44,30 @@
             </a>
         </nav>
 
+        <div class="sidebar-user">
+
+    <div id="user-info">
+
+        <div id="avatar">
+            {{ session.tecnico_nome[0]|upper }}
+        </div>
+
+        <div class="user-text">
+            <strong>{{ session.tecnico_nome }}</strong>
+            <span>
+                {{ "Administrador" if session.tecnico_nivel == "admin" else "Técnico" }}
+            </span>
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('auth.logout') }}" id="logout-btn">
+        <i class="bi bi-box-arrow-right"></i>
+        Terminar sessão
+    </a>
+
+</div>  
+
     </aside>
     
     <main class="content">
