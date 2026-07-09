@@ -6,7 +6,7 @@ from email.mime.multipart import MIMEMultipart
 
 
 def disparar_email(destinatario, link):
-    # DADOS DO SERVIDOR - Substitui pelos teus reais
+    
     remetente = "antoniodejesus0006@gmail.com" 
     senha_app = "ekcaepeyepvhobie" 
 
@@ -30,7 +30,7 @@ Sistema de Segurança IPPLS
     msg.attach(MIMEText(corpo, 'plain'))
 
     try:
-        # Conexão cirúrgica ao servidor SMTP da Google
+        
         server = smtplib.SMTP('smtp.gmail.com', 587)
         server.starttls() # Inicia a criptografia
         server.login(remetente, senha_app)
@@ -38,19 +38,19 @@ Sistema de Segurança IPPLS
         server.quit()
         return True
     except Exception as e:
-        # Se falhar, regista no terminal mas não estoira o servidor
+        # Se falhar, regista no terminal 
         print(f"ERRO CRÍTICO SMTP: {e}")
         return False
     
 def gerar_token_recuperacao(email):
-    # Gera um token usando a chave secreta do teu app.py
+
     serializer = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
     return serializer.dumps(email, salt='recuperacao-senha-salt')
 
 def verificar_token_recuperacao(token, expiracao_segundos=3600): # Expira em 1 hora
     serializer = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
     try:
-        # Tenta ler o email de dentro do token. Se o tempo passou, falha.
+        
         email = serializer.loads(token, salt='recuperacao-senha-salt', max_age=expiracao_segundos)
         return email
     except:
@@ -76,7 +76,7 @@ def login():
             return redirect(url_for('dashboard'))
         
         flash('Credenciais inválidas.')
-        # A MÁGICA ESTÁ AQUI: Passamos a variável 'email_digitado' de volta para a página
+        
         return render_template('login.html', email_digitado=email), 401
     
     return render_template('login.html')
@@ -99,18 +99,18 @@ def pedir_recuperacao():
             token = gerar_token_recuperacao(email)
             link_reset = url_for('auth.resetar_senha', token=token, _external=True)
             
-            # 1. PLANO B: LOG NO TERMINAL (Fallback de Desenvolvimento)
+            # 1.LOG NO TERMINAL (Fallback de Desenvolvimento)
             print("\n" + "="*50)
             print(f"[DEV] Link de recuperação para {email}:")
             print(link_reset)
             print("="*50 + "\n")
             
-            # 2. PLANO A: MOTOR DE EMAIL SMTP
+            # 2. MOTOR DE EMAIL SMTP
             sucesso = disparar_email(email, link_reset)
             if not sucesso:
                 print(f"[ALERTA] Email não enviado. Usa o link impresso acima para testar.")
         
-        # Resposta blindada
+   
         flash('Se o email estiver registado, receberás instruções para redefinir a senha.')
         return redirect(url_for('auth.login'))
         

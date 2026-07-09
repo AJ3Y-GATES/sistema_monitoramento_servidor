@@ -126,7 +126,7 @@ def listar_rotas():
         line = f"{rule.endpoint:50s} {methods:20s} {url}"
         output.append(line)
     
-    # Retorna como texto simples para leres facilmente no browser
+    # Retorna como texto simples para ler facilmente no browser
     return "<pre>" + "\n".join(sorted(output)) + "</pre>"
 @app.route("/health")
 def health_check():
@@ -146,7 +146,7 @@ def health_check():
 
 @app.errorhandler(404)
 def nao_encontrado(e):
-    return jsonify({"erro": "Rota não encontrada"}), 404
+    return render_template('errors.html'), 404
 
 @app.errorhandler(500)
 def erro_interno(e):

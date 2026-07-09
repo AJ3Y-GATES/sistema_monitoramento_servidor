@@ -1,10 +1,16 @@
-  // ─────────────────────────────────────────────
+  
     //  Helpers
-    // ─────────────────────────────────────────────
+    
     function fmtMin(min) {
         if (!min && min !== 0) return "—";
+
+        min = Math.round(min); 
+
         if (min < 60) return `${min}m`;
-        const h = Math.floor(min / 60), m = min % 60;
+
+        const h = Math.floor(min / 60), 
+            m = min % 60;
+
         return m ? `${h}h ${m}m` : `${h}h`;
     }
 
@@ -24,9 +30,10 @@
         return e === "resolvido" ? "est-resolvido" : "est-aberto";
     }
 
-    // ─────────────────────────────────────────────
+    
+    
     //  Cards MTTR
-    // ─────────────────────────────────────────────
+ 
     async function carregarMTTR() {
         const dias = document.getElementById("f-dias").value;
         try {
@@ -71,9 +78,9 @@
         }
     }
 
-    // ─────────────────────────────────────────────
+    
     //  Tabela de Incidentes
-    // ─────────────────────────────────────────────
+ 
     async function carregarIncidentes() {
         const dias   = document.getElementById("f-dias").value;
         const estado = document.getElementById("f-estado").value;
@@ -112,9 +119,9 @@
         }
     }
 
-    // ─────────────────────────────────────────────
+  
     //  Terminal de Logs
-    // ─────────────────────────────────────────────
+ 
     const NIVEL_CLS = { INFO: "t-info", WARNING: "t-warn", WARN: "t-warn", ERROR: "t-err", FATAL: "t-err" };
 
     async function carregarLogs() {

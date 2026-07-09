@@ -3,13 +3,9 @@ from models.models import Tecnico
 from flask import session, request, redirect, url_for, abort
 
 PUBLIC_ENDPOINTS = {
-    "auth.login",
-    "auth.resetar_senha ",
-    "auth.pedir_recuperacao",
     "agent.ingest_metrics",
     "agent.latest_agent ",
     "metrics.forecast ",
-    "auth.logout",
     "listar_rotas",
     "static",
 }
@@ -22,6 +18,9 @@ def init_security(app):
         endpoint = request.endpoint or ""
 
         if endpoint.startswith("static"):
+            return
+        
+        if endpoint.startswith("auth"):
             return
 
         if endpoint in PUBLIC_ENDPOINTS:
@@ -52,7 +51,7 @@ def admin_required(f):
             return redirect(url_for("auth.login"))
 
         if tecnico.nivel != "admin":
-            abort(403)
+            return redirect(url_for("dashboard"))
 
         return f(*args, **kwargs)
 

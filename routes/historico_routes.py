@@ -126,7 +126,7 @@ def get_mttr():
         return jsonify({
             "periodo_dias":       dias,
             "total_incidentes":   len(incidentes),
-            "mttr_global_min":    mttr_global,
+            "mttr_global_min": f"{mttr_global:.2f}",
             "uptime_global_pct":  uptime_pct,
             "downtime_total_min": downtime_total,
             "por_servidor":       resumo_servidores,
