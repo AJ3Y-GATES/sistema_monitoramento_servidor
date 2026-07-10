@@ -1,6 +1,6 @@
 from functools import wraps
 from models.models import Tecnico
-from flask import session, request, redirect, url_for, abort
+from flask import session, request, redirect, url_for, render_template, abort
 
 PUBLIC_ENDPOINTS = {
     "agent.ingest_metrics",
@@ -51,7 +51,7 @@ def admin_required(f):
             return redirect(url_for("auth.login"))
 
         if tecnico.nivel != "admin":
-            return redirect(url_for("dashboard"))
+            return render_template("errors_only_admin.html")
 
         return f(*args, **kwargs)
 
