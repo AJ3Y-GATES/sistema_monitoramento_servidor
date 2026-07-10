@@ -4,7 +4,7 @@
     function fmtMin(min) {
         if (!min && min !== 0) return "—";
 
-        min = Math.round(min); 
+        min = Math.round(min);  
 
         if (min < 60) return `${min}m`;
 

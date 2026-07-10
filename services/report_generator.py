@@ -625,7 +625,6 @@ def _build_alerts_section(story, styles, data):
     story.append(a_tbl)
     story.append(Spacer(1, 0.4*cm))
 
-
 # ── Seção: Serviços ──────────────────────────────────────────────
 def _build_services_section(story, styles, data):
     S = styles
@@ -633,19 +632,12 @@ def _build_services_section(story, styles, data):
     story.append(SectionDivider())
     story.append(Spacer(1, 0.3*cm))
 
+    # Alteração: Agora busca apenas os serviços presentes no objeto de dados
     services = data.get('services', [])
+    
     if not services:
-        # Serviços padrão IPPLS
-        services = [
-            {'name': 'Active Directory',   'status': 'online',  'uptime_percent': 99.9},
-            {'name': 'DNS Server',          'status': 'online',  'uptime_percent': 99.7},
-            {'name': 'DHCP Server',         'status': 'online',  'uptime_percent': 98.5},
-            {'name': 'Hyper-V',             'status': 'online',  'uptime_percent': 99.8},
-            {'name': 'Sistema de Gestão',   'status': 'online',  'uptime_percent': 99.1},
-            {'name': 'Servidor de E-mail',  'status': 'online',  'uptime_percent': 99.3},
-            {'name': 'File Server',         'status': 'online',  'uptime_percent': 97.8},
-            {'name': 'Web Server',          'status': 'online',  'uptime_percent': 98.9},
-        ]
+        story.append(Paragraph('Nenhum dado de serviço disponível para exibição.', S['body']))
+        return
 
     tbl_data = [
         [Paragraph('<b>Serviço</b>',    S['cell_bold']),
@@ -655,8 +647,8 @@ def _build_services_section(story, styles, data):
     ]
 
     for svc in services:
-        st  = svc.get('status', 'online')
-        upt = svc.get('uptime_percent', 100)
+        st  = svc.get('status', 'offline')
+        upt = svc.get('uptime_percent', 0)
         sc  = C_SUCCESS if st == 'online' else C_WARNING if st == 'degraded' else C_DANGER
         sl  = {'online': '* Online', 'degraded': 'o Degradado', 'offline': '○ Offline'}.get(st, st)
 
@@ -681,7 +673,6 @@ def _build_services_section(story, styles, data):
     ]))
     story.append(tbl)
     story.append(Spacer(1, 0.4*cm))
-
 
 class _UptimeBar(Flowable):
     def __init__(self, value, width=150, height=14):
@@ -759,7 +750,7 @@ def _build_dhcp_section(story, styles, data):
         ('VALIGN',        (0,0), (-1,-1), 'MIDDLE'),
     ]))
     story.append(tbl)
-    story.append(Spacer(1, 0.4*cm))
+    story.append(Spacer(1, 0.4*cm)) 
 
     # Barra visual do pool
     story.append(ProgressBar(
@@ -815,7 +806,7 @@ def _build_recommendations(story, styles, data):
         recs.append(('ALTA',    C_DANGER,  'Revisão de Hardware',
             'O número elevado de alertas críticos sugere degradação de componentes. Recomendam-se diagnósticos de hardware e substituição preventiva.'))
 
-    # Recomendações padrão sempre presentes
+    # Recomendações padrão 
     recs.append(('BAIXA',   C_SUCCESS, 'Actualização do Windows Server 2012 R2',
         'O sistema operativo legacy limita as capacidades de monitoramento e segurança. Planear migração para Windows Server 2022 ou equivalente Linux.'))
     recs.append(('MÉDIA',   C_WARNING, 'Backup e Disaster Recovery',
@@ -1002,13 +993,7 @@ def _build_conclusion(story, styles, data):
 
 def generate_pdf(report_data: dict) -> bytes:
     """
-    Gera o relatório PDF completo e retorna como bytes.
-
-    Args:
-        report_data: dicionário com todos os dados do relatório
-                     (veja ReportDataBuilder abaixo)
-    Returns:
-        bytes do PDF gerado
+    Gera o relatório PDF 
     """
     buf    = io.BytesIO()
     styles = _build_styles()
@@ -1040,7 +1025,7 @@ def generate_pdf(report_data: dict) -> bytes:
     story.append(Spacer(1, 0.3*cm))
     _build_services_section(story, styles, report_data)
     story.append(PageBreak())
-    _build_dhcp_section(story, styles, report_data)
+    '''_build_dhcp_section(story, styles, report_data)'''
     story.append(Spacer(1, 0.3*cm))
     _build_predictions_section(story, styles, report_data)
     story.append(PageBreak())
@@ -1052,9 +1037,9 @@ def generate_pdf(report_data: dict) -> bytes:
     return buf.getvalue()
 
 
-# ══════════════════════════════════════════════════════════════════
+
 #  ReportDataBuilder — constrói o dicionário de dados
-# ══════════════════════════════════════════════════════════════════
+
 
 class ReportDataBuilder:
     """Recolhe dados da base de dados para popular o relatório."""
