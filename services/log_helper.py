@@ -1,10 +1,3 @@
-"""
-services/log_helper.py
-══════════════════════════════════════════════════════
-Utilitário para escrever eventos do sistema na tabela SystemLog.
-Usado por incident_engine, agent_routes e predictor.
-"""
-
 from datetime import datetime
 from models.models import db, SystemLog
 

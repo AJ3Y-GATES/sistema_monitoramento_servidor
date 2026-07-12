@@ -1,15 +1,4 @@
-"""
-services/manutencao_engine.py
-══════════════════════════════════════════════════════════════════
-Motor de manutencao preventiva — IPPLS Monitor
 
-Cria rotinas de manutencao automaticamente quando o predictor
-preve que um recurso vai atingir nivel critico em menos de 24 horas.
-
-Chamado pelo predictor.py apos calcular previsoes.
-Resultados guardados na tabela ManutencaoPreventiva.
-══════════════════════════════════════════════════════════════════
-"""
 
 import logging
 from datetime import datetime, timedelta
@@ -19,9 +8,9 @@ from services.log_helper import log_info, log_warning
 
 log = logging.getLogger("manutencao_engine")
 
-# ─────────────────────────────────────────────
+
 #  Acoes sugeridas por componente
-# ─────────────────────────────────────────────
+
 ACOES = {
     "cpu": (
         "Verificar processos com alto consumo de CPU e terminar os desnecessarios. "
@@ -77,9 +66,9 @@ def _acao_para(componente: str) -> str:
     return "Verificar o componente e tomar as acoes correctivas necessarias."
 
 
-# ─────────────────────────────────────────────
+
 #  Verificar se ja existe rotina pendente
-# ─────────────────────────────────────────────
+
 def _existe_pendente(servidor_id: int, componente: str) -> bool:
     return ManutencaoPreventiva.query.filter_by(
         servidor_id = servidor_id,
@@ -89,27 +78,20 @@ def _existe_pendente(servidor_id: int, componente: str) -> bool:
     ).first() is not None
 
 
-# ─────────────────────────────────────────────
+
 #  Gerar descricao legivel
-# ─────────────────────────────────────────────
+
 def _descricao(p: Previsao, nome_servidor: str) -> str:
     horas = f" em ~{p.horas_ate_critico}h" if p.horas_ate_critico else ""
     valor = f" (actual: {p.valor_atual:.1f}%)" if p.valor_atual is not None else ""
     return f"{p.mensagem}{valor} — {nome_servidor}"
 
 
-# ─────────────────────────────────────────────
-#  Entrada principal
-# ─────────────────────────────────────────────
-def gerar_manutencoes(servidor_id: int):
-    """
-    Verifica previsoes criticas do servidor e cria rotinas de manutencao
-    para as que preveem nivel critico em menos de 24 horas.
 
-    Chamado em predictor.py apos calcular_previsoes():
-        from services.manutencao_engine import gerar_manutencoes
-        gerar_manutencoes(sid)
-    """
+#  Entrada principal
+
+def gerar_manutencoes(servidor_id: int):
+
     try:
         servidor = db.session.get(Servidor, servidor_id)
         nome_srv = servidor.nome if servidor else f"Servidor {servidor_id}"

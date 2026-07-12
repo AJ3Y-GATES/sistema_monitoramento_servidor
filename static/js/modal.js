@@ -78,7 +78,7 @@ function preencherModal(tipo) {
 
                     <div class="info-box">
                         <span>Arquitetura</span>
-                        <strong>${cpu.arquitetura ?? "N/D"}</strong>
+                        <strong>${cpu.fabricante ?? "N/D"}</strong>
                     </div>
 
                 </div>

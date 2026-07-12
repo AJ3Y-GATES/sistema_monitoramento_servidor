@@ -29,9 +29,9 @@ from services.log_helper import log_info, log_warning, log_error
 
 log = logging.getLogger("recovery_engine")
 
-# ─────────────────────────────────────────────
+
 #  Configuracao
-# ─────────────────────────────────────────────
+
 MAX_TENTATIVAS  = 3      # max tentativas por incidente
 COOLDOWN_MIN    = 5      # minutos entre tentativas do mesmo tipo
 TIMEOUT_S       = 15     # timeout do request ao agente
@@ -41,9 +41,9 @@ AGENT_TOKEN     = "ALTERE_PARA_TOKEN_SECRETO"
 _tentativas: dict = {}
 
 
-# ─────────────────────────────────────────────
+
 #  Mapeamento tipo_falha → accao de recuperacao
-# ─────────────────────────────────────────────
+
 def _accao_para_falha(tipo_falha: str, payload: dict) -> dict | None:
     """
     Dado um tipo_falha de incidente, devolve o payload de recuperacao
@@ -72,9 +72,8 @@ def _accao_para_falha(tipo_falha: str, payload: dict) -> dict | None:
     return None
 
 
-# ─────────────────────────────────────────────
 #  Controlo de cooldown
-# ─────────────────────────────────────────────
+
 def _pode_tentar(servidor_id: int, tipo_falha: str) -> bool:
     chave = (servidor_id, tipo_falha)
     agora = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -97,9 +96,9 @@ def _pode_tentar(servidor_id: int, tipo_falha: str) -> bool:
     return True
 
 
-# ─────────────────────────────────────────────
+
 #  Enviar comando ao agente
-# ─────────────────────────────────────────────
+
 def _enviar_comando(agent_url: str, payload: dict) -> dict:
     """
     Envia POST /api/recovery/execute ao agente.
@@ -129,9 +128,9 @@ def _enviar_comando(agent_url: str, payload: dict) -> dict:
         return {"ok": False, "mensagem": str(e)}
 
 
-# ─────────────────────────────────────────────
+
 #  Entrada publica — chamada pelo incident_engine
-# ─────────────────────────────────────────────
+
 def tentar_recuperacao(servidor_id: int, tipo_falha: str, agent_url: str, payload: dict = None):
     """
     Tenta executar uma accao de recuperacao automatica.
